@@ -84,6 +84,10 @@ Every step then has the same shape: ✋ **Predict first** (before key steps) →
 code → 🔍 **Reading the output** → 💡 an **explanation computed from the learner's own run** (`al.explain.*`) →
 ➡️ **So what**. `tests/test_notebooks.py` enforces this on every cell.
 
+## Slides
+
+36-slide deck with speaker notes, in the same order as the notebooks: https://claude.ai/artifact/TVLtDQwCm9kYXTvHbMvRh1 (private until shared from its Share menu). It downloads as PPTX or PDF.
+
 ## Running it
 
 **An OpenAI API key is required.** The agent, the router, the reply writer and the semantic cache (embeddings) call

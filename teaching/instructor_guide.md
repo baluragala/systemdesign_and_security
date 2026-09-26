@@ -1,5 +1,7 @@
 # C9-W4-S2: Instructor guide
 
+**Deck:** https://claude.ai/artifact/TVLtDQwCm9kYXTvHbMvRh1 (36 slides, speaker notes on every slide)
+
 ## System Design & Security for Agentic Systems · 180 minutes
 
 One running case, seven notebooks. The **Acme Outfitters support agent** from S1 now runs against a simulated
