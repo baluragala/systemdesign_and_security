@@ -1,0 +1,18 @@
+<section id="events" data-transition="fade" style="background:#F7F6F2; color:#1F2A3C; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px 128px 160px; display:flex; flex-direction:column; gap:56px">
+<h2 style="font-size:64px; font-weight:600; color:#14213D; line-height:1.1">Event-driven: nobody typed anything</h2>
+<div style="display:flex; align-items:center; gap:20px">
+<div style="flex:1; background:#E4E9F2; border-radius:16px; padding:32px"><p style="font-family:'JetBrains Mono', 'Courier New', monospace; font-size:24px; color:#14213D">shipment.delayed</p><p style="font-size:26px; color:#4A5568">event bus</p></div>
+<x-shape kind="arrow-right" style="background:#F29A4A; width:80px; height:40px"></x-shape>
+<div style="flex:1; background:#E4E9F2; border-radius:16px; padding:32px"><p style="font-size:30px; font-weight:600; color:#14213D">Agent run</p><p style="font-size:26px; color:#4A5568">track · get customer</p></div>
+<x-shape kind="arrow-right" style="background:#F29A4A; width:80px; height:40px"></x-shape>
+<div style="flex:1; background:#E4E9F2; border-radius:16px; padding:32px"><p style="font-size:30px; font-weight:600; color:#14213D">Gateway</p><p style="font-size:26px; color:#4A5568">egress check</p></div>
+<x-shape kind="arrow-right" style="background:#F29A4A; width:80px; height:40px"></x-shape>
+<div style="flex:1; background:#E4E9F2; border-radius:16px; padding:32px"><p style="font-size:30px; font-weight:600; color:#14213D">Email</p><p style="font-size:26px; color:#4A5568">customer's own address</p></div>
+</div>
+<div style="display:flex; flex-direction:column; gap:16px">
+<p style="font-size:34px; color:#14213D">Who authorised that email? Whose identity does the agent act under?</p>
+<p style="font-size:30px; color:#4A5568">Proactive agents need an explicit principal, a budget and an audit trail, because no human reviewed the turn.</p>
+</div>
+<p style="position:absolute; left:128px; bottom:64px; width:1664px; font-size:24px; color:#5A6578">NB02 §5 · exercise §6: design and register get_refund_status</p>
+<aside>Request/response isn't the only entry point. Here a domain event starts the agent, and it sends an email with no human in the turn. That is powerful and it raises the identity question NB06 answers. The exercise: a new data tool, get_refund_status. It should have cache_ttl 0 because refund state changes. If a live model refunds again instead of calling the new tool, great segue: idempotency keys include the run id, so only the refund_policy check in NB06 prevents a second refund across runs.</aside>
+</section>

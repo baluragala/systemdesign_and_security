@@ -1,0 +1,13 @@
+<section id="memory" data-transition="fade" style="background:#F7F6F2; color:#1F2A3C; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px 128px 160px; display:flex; flex-direction:column; gap:48px">
+<h2 style="font-size:64px; font-weight:600; color:#14213D; line-height:1.1">Four tiers of memory, four trust levels</h2>
+<table style="font-size:30px; color:#1F2A3C; width:1664px">
+<tr><th style="width:24%">Tier</th><th style="width:28%">Lifetime</th><th style="width:48%">Design rule</th></tr>
+<tr><td>Working memory</td><td>This turn's messages</td><td>Budget it: every token is paid on every call</td></tr>
+<tr style="background:#EFEDE6"><td>Session history</td><td>This conversation</td><td>Compact it before it crowds out the task</td></tr>
+<tr><td>Long-term memory</td><td>Across conversations</td><td>Untrusted: validate writes, inject as data</td></tr>
+<tr style="background:#EFEDE6"><td>System of record</td><td>Forever</td><td>The truth. Never "remembered", always looked up</td></tr>
+</table>
+<p style="font-size:30px">Whether the model calls <span style="color:#B85A12">remember</span> is its choice. What it may store is yours.</p>
+<p style="position:absolute; left:128px; bottom:64px; width:1664px; font-size:24px; color:#5A6578">NB02 §4 · two conversations, one long-term note, and its token cost</p>
+<aside>Long-term memory is where teams get hurt: a note written in one conversation becomes instructions in the next. The rule: memory is data, not instructions, and anything that decides money or access lives in the system of record. Take-home E6 builds exactly this memory-poisoning attack and its two controls.</aside>
+</section>

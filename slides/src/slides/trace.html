@@ -1,0 +1,15 @@
+<section id="trace" data-transition="fade" style="background:#F7F6F2; color:#1F2A3C; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px 128px 160px; display:flex; flex-direction:column; gap:40px">
+<h2 style="font-size:64px; font-weight:600; color:#14213D; line-height:1.1">A trace is an architecture diagram with timings</h2>
+<div style="position:relative; background:#FFFFFF; border:1px solid #D9DDE3; border-radius:16px; height:470px">
+<svg aria-label="Illustrative waterfall: LLM call, then tool calls, then LLM call, then more tool calls, then a final LLM call" width="1664" height="470" viewBox="0 0 1664 470"><rect x="300" y="40" width="300" height="46" rx="6" fill="#2F6FB0"/><rect x="600" y="110" width="40" height="46" rx="6" fill="#F29A4A"/><rect x="640" y="180" width="520" height="46" rx="6" fill="#3A8F5C"/><rect x="1160" y="250" width="260" height="46" rx="6" fill="#2F6FB0"/><rect x="1420" y="320" width="90" height="46" rx="6" fill="#3A8F5C"/><rect x="1510" y="390" width="130" height="46" rx="6" fill="#2F6FB0"/></svg>
+<p style="position:absolute; left:32px; top:44px; width:260px; font-size:26px; color:#14213D">reasoning</p>
+<p style="position:absolute; left:32px; top:114px; width:260px; font-size:26px; color:#14213D">gateway</p>
+<p style="position:absolute; left:32px; top:184px; width:260px; font-size:26px; color:#14213D">tool: carrier</p>
+<p style="position:absolute; left:32px; top:254px; width:260px; font-size:26px; color:#14213D">reasoning</p>
+<p style="position:absolute; left:32px; top:324px; width:260px; font-size:26px; color:#14213D">tool: orders</p>
+<p style="position:absolute; left:32px; top:394px; width:260px; font-size:26px; color:#14213D">reasoning</p>
+</div>
+<p style="font-size:30px; color:#1F2A3C">Illustrative shape only. Your notebook draws the real one with <span style="color:#B85A12">tr.waterfall()</span> and <span style="color:#B85A12">tr.by_layer()</span>. Then ask: which bar do we attack first?</p>
+<p style="position:absolute; left:128px; bottom:64px; width:1664px; font-size:24px; color:#5A6578">NB01 §2 · predict first: which layer dominates end-to-end latency?</p>
+<aside>This picture is illustrative, not a measurement. Take the prediction poll first: most people say the LLM. In the real run the carrier call can rival it. Either way the lesson is the same: you can't optimise what you haven't attributed. Point out that the bars are sequential: each LLM call waits for the tools before it, which is exactly what NB04 attacks with parallelism and prefetching.</aside>
+</section>

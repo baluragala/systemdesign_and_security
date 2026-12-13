@@ -86,7 +86,13 @@ code → 🔍 **Reading the output** → 💡 an **explanation computed from the
 
 ## Slides
 
-36-slide deck with speaker notes, in the same order as the notebooks: https://claude.ai/artifact/TVLtDQwCm9kYXTvHbMvRh1 (private until shared from its Share menu). It downloads as PPTX or PDF.
+36-slide deck with speaker notes, in the same order as the notebooks.
+
+- **Present from GitHub:** https://baluragala.github.io/systemdesign_and_security/ (GitHub Pages: Settings → Pages → branch `main`, folder `/docs`)
+- **Offline:** open `docs/index.html` in any browser.
+- Keys: `←`/`→` move · `N` speaker notes · `O` overview · `F` fullscreen · `P` print / save as PDF. `#12` in the URL jumps to slide 12.
+- Source: `slides/src/` (one HTML file per slide + `deck.json` order). Rebuild with `python scripts/build_slides.py`.
+- Editable original: https://claude.ai/artifact/TVLtDQwCm9kYXTvHbMvRh1 (private until shared from its Share menu). It downloads as PPTX or PDF.
 
 ## Running it
 

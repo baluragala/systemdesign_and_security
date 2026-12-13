@@ -1,0 +1,17 @@
+<section id="frontier" data-transition="fade" style="background:#F7F6F2; color:#1F2A3C; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px 128px 160px; display:flex; flex-direction:column; gap:48px">
+<h2 style="font-size:64px; font-weight:600; color:#14213D; line-height:1.1">Pick from the frontier, not the leaderboard</h2>
+<div style="display:flex; gap:48px; align-items:center">
+<div style="position:relative; width:760px; height:520px; background:#FFFFFF; border:1px solid #D9DDE3; border-radius:16px">
+<svg aria-label="Illustrative scatter: configurations plotted by cost and latency, with a frontier line joining the ones no other configuration beats" width="760" height="520" viewBox="0 0 760 520"><line x1="90" y1="440" x2="720" y2="440" stroke="#5A6578" stroke-width="2"/><line x1="90" y1="440" x2="90" y2="40" stroke="#5A6578" stroke-width="2"/><polyline points="160,120 300,250 520,360 680,400" fill="none" stroke="#F29A4A" stroke-width="4" stroke-dasharray="10 8"/><circle cx="160" cy="120" r="18" fill="#2F6FB0"/><circle cx="300" cy="250" r="18" fill="#2F6FB0"/><circle cx="520" cy="360" r="18" fill="#2F6FB0"/><circle cx="680" cy="400" r="18" fill="#2F6FB0"/><circle cx="470" cy="160" r="18" fill="#9AA5B1"/><circle cx="620" cy="260" r="18" fill="#9AA5B1"/></svg>
+<p style="position:absolute; left:300px; top:458px; width:300px; font-size:24px; color:#4A5568">cost per task →</p>
+<p style="position:absolute; left:16px; top:40px; width:70px; font-size:24px; color:#4A5568">p95</p>
+</div>
+<div style="flex:1; display:flex; flex-direction:column; gap:24px">
+<p style="font-size:32px; line-height:1.4">Blue points on the dashed frontier: nothing is both cheaper and faster.</p>
+<p style="font-size:32px; line-height:1.4">Grey points are dominated. Drop them.</p>
+<p style="font-size:32px; line-height:1.4; color:#B85A12">Colour in the notebook = success rate. Never trade it silently.</p>
+</div>
+</div>
+<p style="position:absolute; left:128px; bottom:64px; width:1664px; font-size:24px; color:#5A6578">Illustrative shape. NB04 §10 plots your five configs · exercise: the fastest config that still passes</p>
+<aside>This picture is illustrative; the notebook plots the real configurations. With only five tasks, one flaky task moves success by 20 points, so say that before anyone crowns a winner. The exercise: build the cheapest, fastest configuration that still passes four named tickets. NB05 does the same comparison properly, with more tasks and repeated trials.</aside>
+</section>

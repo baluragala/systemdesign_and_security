@@ -1,0 +1,13 @@
+<section id="criticalpath" data-transition="fade" style="background:#F7F6F2; color:#1F2A3C; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px 128px 160px; display:flex; flex-direction:column; gap:56px">
+<h2 style="font-size:64px; font-weight:600; color:#14213D; line-height:1.1">Latency is a sum over the critical path</h2>
+<div style="background:#14213D; border-radius:16px; padding:56px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace; font-size:44px; color:#F7F6F2; line-height:1.4">latency = Σ LLM calls + Σ tool calls<br><span style="color:#F29A4A">on the critical path</span></p>
+</div>
+<div style="display:flex; gap:32px">
+<div style="flex:1; display:flex; flex-direction:column; gap:12px"><h3 style="font-size:36px; font-weight:600; color:#14213D">Fewer rounds</h3><p style="font-size:30px">Parallel calls, prefetch, workflows</p></div>
+<div style="flex:1; display:flex; flex-direction:column; gap:12px"><h3 style="font-size:36px; font-weight:600; color:#14213D">Shorter rounds</h3><p style="font-size:30px">Smaller models, smaller contexts, caches</p></div>
+<div style="flex:1; display:flex; flex-direction:column; gap:12px"><h3 style="font-size:36px; font-weight:600; color:#14213D">Feels shorter</h3><p style="font-size:30px">Streaming: time to first token</p></div>
+</div>
+<p style="position:absolute; left:128px; bottom:64px; width:1664px; font-size:24px; color:#5A6578">NB04 §1 · profile ticket B15, draw its waterfall, find the biggest bar</p>
+<aside>This is the frame for the whole block. Three levers: fewer sequential rounds, shorter rounds, or making the wait feel shorter. Profile B15 first and ask the room which bar to attack. Everything that follows is one of these three levers, and every one has a failure mode.</aside>
+</section>

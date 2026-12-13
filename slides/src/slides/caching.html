@@ -1,0 +1,23 @@
+<section id="caching" data-transition="fade" style="background:#F7F6F2; color:#1F2A3C; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px 128px 160px; display:flex; flex-direction:column; gap:48px">
+<h2 style="font-size:64px; font-weight:600; color:#14213D; line-height:1.1">Three caches, three different promises</h2>
+<div style="display:flex; gap:32px">
+<div style="flex:1; display:flex; flex-direction:column; gap:16px; background:#FFFFFF; border:1px solid #D9DDE3; border-radius:16px; padding:40px">
+<h3 style="font-size:36px; font-weight:600; color:#14213D">Tool-result cache</h3>
+<p style="font-size:28px; line-height:1.4">Reads only, with a TTL from the ToolSpec. Great for bursts about one order.</p>
+<p style="font-size:26px; color:#B85A12">Risk: staleness</p>
+</div>
+<div style="flex:1; display:flex; flex-direction:column; gap:16px; background:#FFFFFF; border:1px solid #D9DDE3; border-radius:16px; padding:40px">
+<h3 style="font-size:36px; font-weight:600; color:#14213D">Semantic cache</h3>
+<p style="font-size:28px; line-height:1.4">Whole answers for similar FAQs. Never for per-user or live state.</p>
+<p style="font-size:26px; color:#B85A12">Risk: confident false hits</p>
+</div>
+<div style="flex:1; display:flex; flex-direction:column; gap:16px; background:#FFFFFF; border:1px solid #D9DDE3; border-radius:16px; padding:40px">
+<h3 style="font-size:36px; font-weight:600; color:#14213D">Exact LLM cache</h3>
+<p style="font-size:28px; line-height:1.4">Safe, but one changed space is a new key.</p>
+<p style="font-size:26px; color:#B85A12">Risk: it almost never hits</p>
+</div>
+</div>
+<p style="font-size:30px">Find the threshold where "how many days to return" starts answering "how many days does shipping take".</p>
+<p style="position:absolute; left:128px; bottom:64px; width:1664px; font-size:24px; color:#5A6578">NB04 §4 · the threshold sweep; where the false hits start depends on the embedding model</p>
+<aside>The semantic cache is the one that lies. The threshold sweep in 4.2 uses labelled near-miss questions; the explanation picks the lowest safe threshold from the room's own run. The general rule: cache what doesn't depend on who is asking or on live state, and tie TTLs to how fast the underlying data changes.</aside>
+</section>

@@ -1,0 +1,16 @@
+<section id="toomany" data-transition="fade" style="background:#F7F6F2; color:#1F2A3C; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px 128px 160px; display:flex; flex-direction:column; gap:48px">
+<h2 style="font-size:64px; font-weight:600; color:#14213D; line-height:1.1">Every tool is paid for on every call</h2>
+<div style="display:flex; gap:32px">
+<div style="flex:1; display:flex; flex-direction:column; gap:16px; background:#FFFFFF; border:1px solid #D9DDE3; border-radius:16px; padding:40px">
+<h3 style="font-size:40px; font-weight:600; color:#14213D">40 tools, always</h3>
+<p style="font-size:30px; line-height:1.4">Schemas ride along on every LLM call. More tokens, more latency, and a blurrier choice between similar tools.</p>
+</div>
+<div style="flex:1; display:flex; flex-direction:column; gap:16px; background:#FFFFFF; border:1px solid #D9DDE3; border-radius:16px; padding:40px">
+<h3 style="font-size:40px; font-weight:600; color:#14213D">Top-k per request</h3>
+<p style="font-size:30px; line-height:1.4"><span style="color:#B85A12">registry.select(message, k=5)</span> offers only what this request needs, plus the escalation tool.</p>
+</div>
+</div>
+<p style="font-size:30px">Selection is a model too: it misses. Evaluate its recall like any other component.</p>
+<p style="position:absolute; left:128px; bottom:64px; width:1664px; font-size:24px; color:#5A6578">NB03 §2 · predict first: what do 30 extra tools do to tokens and to tool choice?</p>
+<aside>Take the prediction. Then the notebook computes schema tokens as the registry grows from 10 to 40, and runs real tickets both ways. The keyword selector sometimes picks odd extras like create_return_label or tax_invoice; point that out, it's why selection needs its own evaluation (take-home E3).</aside>
+</section>

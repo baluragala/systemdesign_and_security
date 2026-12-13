@@ -1,0 +1,15 @@
+<section id="antipatterns" data-transition="fade" style="background:#F7F6F2; color:#1F2A3C; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px 128px 160px; display:flex; flex-direction:column; gap:40px">
+<h2 style="font-size:64px; font-weight:600; color:#14213D; line-height:1.1">Anti-patterns we met today</h2>
+<table style="font-size:27px; color:#1F2A3C; width:1664px">
+<tr><th style="width:38%">Anti-pattern</th><th style="width:62%">Instead</th></tr>
+<tr><td>An agent for a fixed procedure</td><td>Code the steps; let the LLM write the words</td></tr>
+<tr style="background:#EFEDE6"><td>One all-powerful service account</td><td>Act as the user; authorise every call</td></tr>
+<tr><td>The prompt as the only guardrail</td><td>Enforce policy in the gateway</td></tr>
+<tr style="background:#EFEDE6"><td>Every tool, every time</td><td>Select the tools this request needs</td></tr>
+<tr><td>Unbounded loops</td><td>Step limits and spend budgets</td></tr>
+<tr style="background:#EFEDE6"><td>Scoring the reply text only</td><td>Score the world, plus cost and p95</td></tr>
+<tr><td>A timestamp in line 1 of the prompt</td><td>Stable prefix first</td></tr>
+<tr style="background:#EFEDE6"><td>Raw SQL or shell as a tool</td><td>Narrow, typed, read-only tools</td></tr>
+</table>
+<aside>Each row maps to a notebook. Ask the room which of these they've seen in production. Usually the service account and the prompt-as-guardrail get the most hands.</aside>
+</section>

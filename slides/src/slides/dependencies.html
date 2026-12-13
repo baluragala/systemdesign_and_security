@@ -1,0 +1,13 @@
+<section id="dependencies" data-transition="fade" style="background:#F7F6F2; color:#1F2A3C; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px 128px 160px; display:flex; flex-direction:column; gap:48px">
+<h2 style="font-size:64px; font-weight:600; color:#14213D; line-height:1.1">Model every dependency on six axes</h2>
+<div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:28px">
+<div style="background:#FFFFFF; border:1px solid #D9DDE3; border-radius:16px; padding:36px; display:flex; flex-direction:column; gap:12px"><h3 style="font-size:36px; font-weight:600; color:#14213D">Latency</h3><p style="font-size:28px">p50 and p95. Users feel the tail.</p></div>
+<div style="background:#FFFFFF; border:1px solid #D9DDE3; border-radius:16px; padding:36px; display:flex; flex-direction:column; gap:12px"><h3 style="font-size:36px; font-weight:600; color:#14213D">Rate limit</h3><p style="font-size:28px">What happens at burst? Who queues and retries?</p></div>
+<div style="background:#FFFFFF; border:1px solid #D9DDE3; border-radius:16px; padding:36px; display:flex; flex-direction:column; gap:12px"><h3 style="font-size:36px; font-weight:600; color:#14213D">Failure modes</h3><p style="font-size:28px">Timeout, 429, 503, 404: retryable or not?</p></div>
+<div style="background:#FFFFFF; border:1px solid #D9DDE3; border-radius:16px; padding:36px; display:flex; flex-direction:column; gap:12px"><h3 style="font-size:36px; font-weight:600; color:#14213D">Side effect</h3><p style="font-size:28px">Read, write, or external write that costs money?</p></div>
+<div style="background:#FFFFFF; border:1px solid #D9DDE3; border-radius:16px; padding:36px; display:flex; flex-direction:column; gap:12px"><h3 style="font-size:36px; font-weight:600; color:#14213D">Idempotency</h3><p style="font-size:28px">Can a retry do the write twice?</p></div>
+<div style="background:#FDF1E6; border:2px solid #F29A4A; border-radius:16px; padding:36px; display:flex; flex-direction:column; gap:12px"><h3 style="font-size:36px; font-weight:600; color:#B85A12">Trust</h3><p style="font-size:28px">Is the output yours, or someone else's text?</p></div>
+</div>
+<p style="position:absolute; left:128px; bottom:64px; width:1664px; font-size:24px; color:#5A6578">NB02 §1–2 · sample every service, then fire 20 carrier calls at once and count the 429s</p>
+<aside>This is the checklist for every dependency an agent touches. In the notebook we sample every service and compute p50/p95, then fire 20 carrier calls at once. With a burst of 8 you should see about 8 succeed and 12 get 429s. Ask the room: where should retries and queuing live, in the model's head or in the gateway? Trust is highlighted because it's the axis teams forget; it becomes attack S2 in NB06.</aside>
+</section>

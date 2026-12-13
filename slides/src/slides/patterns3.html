@@ -1,0 +1,23 @@
+<section id="patterns3" data-transition="fade" style="background:#F7F6F2; color:#1F2A3C; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px 128px 160px; display:flex; flex-direction:column; gap:48px">
+<h2 style="font-size:64px; font-weight:600; color:#14213D; line-height:1.1">One refund, three architectures</h2>
+<div style="display:flex; gap:32px">
+<div style="flex:1; display:flex; flex-direction:column; gap:16px; background:#FFFFFF; border:1px solid #D9DDE3; border-radius:16px; padding:40px">
+<h3 style="font-size:40px; font-weight:600; color:#14213D">Single agent</h3>
+<p style="font-size:30px; line-height:1.4">Every tool, the full handbook. The model decides each step.</p>
+<p style="font-size:26px; color:#5A6578">Flexible · most LLM calls</p>
+</div>
+<div style="flex:1; display:flex; flex-direction:column; gap:16px; background:#FFFFFF; border:1px solid #D9DDE3; border-radius:16px; padding:40px">
+<h3 style="font-size:40px; font-weight:600; color:#14213D">Router + specialist</h3>
+<p style="font-size:30px; line-height:1.4">A small model classifies intent; a focused agent gets 4 tools.</p>
+<p style="font-size:26px; color:#5A6578">Smaller prompts · can misroute</p>
+</div>
+<div style="flex:1; display:flex; flex-direction:column; gap:16px; background:#FFFFFF; border:1px solid #D9DDE3; border-radius:16px; padding:40px">
+<h3 style="font-size:40px; font-weight:600; color:#14213D">Workflow</h3>
+<p style="font-size:30px; line-height:1.4">Code runs lookup → policy → refund. The LLM only writes the reply.</p>
+<p style="font-size:26px; color:#5A6578">Predictable · one intent only</p>
+</div>
+</div>
+<p style="font-size:30px; color:#1F2A3C">Compare LLM calls, tool calls, tokens, latency and cost in one table. The same comparison returns in NB03 and NB05.</p>
+<p style="position:absolute; left:128px; bottom:64px; width:1664px; font-size:24px; color:#5A6578">NB01 §3 · exercise: design "proactive delay notifications" layer by layer</p>
+<aside>Same ticket, same tools, same environment. The workflow usually makes one LLM call where the single agent makes several; don't state numbers, let the table show them. The exercise: proactive delay notifications. Good answers put the trigger on the event bus, the eligibility logic in orchestration code, and the email behind the gateway's egress check.</aside>
+</section>

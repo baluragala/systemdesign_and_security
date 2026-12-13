@@ -1,0 +1,15 @@
+<section id="toolspec" data-transition="fade" style="background:#F7F6F2; color:#1F2A3C; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px 128px 160px; display:flex; flex-direction:column; gap:44px">
+<h2 style="font-size:64px; font-weight:600; color:#14213D; line-height:1.1">A tool is a contract, not a function</h2>
+<div style="display:flex; gap:40px">
+<div style="flex:3; background:#14213D; border-radius:16px; padding:40px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace; font-size:26px; color:#F7F6F2; line-height:1.6">ToolSpec("track_shipment",<br>&#160;&#160;params={"order_id": pattern A-\d{4}},<br>&#160;&#160;side_effect="external",<br>&#160;&#160;scopes=("orders:read",),<br>&#160;&#160;owner="logistics-team", version="1.0",<br>&#160;&#160;timeout_ms=3000,<br>&#160;&#160;cache_ttl_s=300,<br>&#160;&#160;<span style="color:#F29A4A">returns_untrusted=True</span>)</p>
+</div>
+<div style="flex:2; display:flex; flex-direction:column; gap:24px; justify-content:center">
+<p style="font-size:30px; line-height:1.4"><b>Schema</b> is checked at the gateway: bad arguments never reach the service.</p>
+<p style="font-size:30px; line-height:1.4"><b>Versions</b> sit side by side; a name is never silently changed.</p>
+<p style="font-size:30px; line-height:1.4"><b>Metadata</b> drives the gateway, cache, benchmark and security review.</p>
+</div>
+</div>
+<p style="position:absolute; left:128px; bottom:64px; width:1664px; font-size:24px; color:#5A6578">NB03 §1 · good and bad arguments through the gateway; registering a duplicate name is refused</p>
+<aside>Read the spec aloud. Every field has a consumer: the gateway reads scopes and timeout, the cache reads cache_ttl_s, the security filters read returns_untrusted, the on-call rota reads owner. In the notebook, bad arguments are rejected at the gateway with zero service calls: cheap, deterministic and logged. Registering the same name twice raises; the v2 pattern is a new name alongside the old one.</aside>
+</section>

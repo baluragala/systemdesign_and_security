@@ -1,0 +1,30 @@
+{
+  "v": 4,
+  "createdOnFiles": {"v": 1, "at": "2026-09-26T15:10:00Z"},
+  "title": "System Design & Security for Agentic Systems",
+  "cover": "cover",
+  "order": ["cover", "agenda", "case", "takeaway",
+            "s1", "layers", "trace", "patterns3",
+            "s2", "dependencies", "narrowtools", "memory", "events",
+            "s3", "toolspec", "toomany", "orchestration",
+            "s4", "criticalpath", "techniques", "caching", "throughput", "frontier",
+            "s5", "publicbench", "benchdesign",
+            "s6", "boundary", "threats", "gateway",
+            "s7", "context", "decide", "antipatterns",
+            "conclusions", "qa"],
+  "sections": {
+    "intro": {"description": "The session, the running case and the one takeaway", "start": "cover"},
+    "arch": {"description": "01 · The layers of an agentic platform and how to see them in a trace", "start": "s1"},
+    "env": {"description": "02 · Modelling the environment, data layers, memory and events", "start": "s2"},
+    "tools": {"description": "03 · Tools as contracts and who decides the next step", "start": "s3"},
+    "perf": {"description": "04 · Latency, throughput and cost in multi-step systems", "start": "s4"},
+    "bench": {"description": "05 · Benchmarks that reflect real agent behaviour", "start": "s5"},
+    "sec": {"description": "06 · Securing autonomous tool use", "start": "s6"},
+    "ctx": {"description": "07 · Context engineering, trade-offs and wrap-up", "start": "s7"}
+  },
+  "faces": {
+    "ibm-plex-sans": {"family": "IBM Plex Sans", "href": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"},
+    "jetbrains-mono": {"family": "JetBrains Mono", "href": "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap"}
+  },
+  "designSystems": []
+}

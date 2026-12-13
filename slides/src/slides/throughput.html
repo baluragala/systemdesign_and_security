@@ -1,0 +1,15 @@
+<section id="throughput" data-transition="fade" style="background:#F7F6F2; color:#1F2A3C; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px 128px 160px; display:flex; flex-direction:column; gap:56px">
+<h2 style="font-size:64px; font-weight:600; color:#14213D; line-height:1.1">Throughput: until a downstream limit pushes back</h2>
+<div style="display:flex; gap:48px; align-items:center">
+<div style="flex:1; background:#14213D; border-radius:16px; padding:56px; display:flex; flex-direction:column; gap:20px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace; font-size:24px; color:#F29A4A; letter-spacing:2px">LITTLE'S LAW</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace; font-size:44px; color:#F7F6F2; line-height:1.3">in-flight =<br>throughput × latency</p>
+</div>
+<div style="flex:1; display:flex; flex-direction:column; gap:24px">
+<p style="font-size:32px; line-height:1.4">More concurrency raises throughput, until the carrier's rate limit, the database or the provider's token quota pushes back.</p>
+<p style="font-size:32px; line-height:1.4; color:#B85A12">Then p95 and 429s climb together.</p>
+</div>
+</div>
+<p style="position:absolute; left:128px; bottom:64px; width:1664px; font-size:24px; color:#5A6578">NB04 §9 · load test at concurrency 1, 4 and 8 against one shared environment</p>
+<aside>Predict before running: what happens to p95 when concurrency doubles? With real latency, 429s should appear mainly at concurrency 8. Your OpenAI account's own rate limits can also inflate p95 in class, which is itself a lesson: the LLM provider is a rate-limited dependency too.</aside>
+</section>

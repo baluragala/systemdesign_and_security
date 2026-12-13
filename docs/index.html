@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>System Design &amp; Security for Agentic Systems</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0b1222;overflow:hidden}
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#deck{position:relative;width:1920px;height:1080px;transform-origin:center center;flex:none}
+#deck>section{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden}
+#deck>section:not(.active){display:none!important}
+section aside{display:none}
+section table{border-collapse:collapse}
+section th,section td{text-align:left;padding:14px 18px;vertical-align:top}
+section th{border-bottom:3px solid #14213D;font-weight:600}
+section td{border-bottom:1px solid #D8D5CC}
+section ul{padding-left:1.2em}
+x-shape{display:inline-block;flex:none}
+x-shape[kind="arrow-right"]{clip-path:polygon(0 30%,60% 30%,60% 0,100% 50%,60% 100%,60% 70%,0 70%)}
+#bar{position:fixed;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.08);z-index:5}
+#bar i{display:block;height:100%;background:#F29A4A;transition:width .2s}
+#count{position:fixed;right:16px;bottom:12px;font:13px/1 'JetBrains Mono',monospace;color:#9AA5B1;z-index:5;opacity:.7}
+#help{position:fixed;left:16px;bottom:12px;font:13px/1 'IBM Plex Sans',sans-serif;color:#9AA5B1;z-index:5;opacity:.7}
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:34vh;overflow:auto;background:#111a2e;color:#e6e9ef;
+  font:18px/1.5 'IBM Plex Sans',sans-serif;padding:18px 28px 28px;border-top:2px solid #F29A4A;display:none;z-index:6}
+body.shownotes #notes{display:block}
+body.shownotes #stage{bottom:34vh}
+body.overview{overflow:auto}
+body.overview #stage{position:static;display:block;padding:24px}
+body.overview #deck{transform:none!important;width:auto;height:auto;display:grid;grid-template-columns:repeat(auto-fill,384px);gap:20px;justify-content:center}
+body.overview #deck>section,body.overview #deck>section:not(.active){display:flex!important;position:relative;transform:scale(.2);transform-origin:0 0;margin:0 -1536px -864px 0;cursor:pointer;outline:4px solid transparent}
+body.overview #deck>section.active{outline-color:#F29A4A}
+@media print{
+  @page{size:1920px 1080px;margin:0}
+  html,body{overflow:visible;background:none}
+  #stage{position:static;display:block}
+  #deck{transform:none!important;height:auto}
+  #deck>section,#deck>section:not(.active){display:flex!important;position:relative;page-break-after:always;break-after:page}
+  #bar,#count,#help,#notes{display:none!important}
+}
+</style></head>
+<body>
+<div id="stage"><div id="deck">
+<section id="cover" data-transition="fade" style="background:#14213D; color:#F7F6F2; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px; display:flex; flex-direction:column; justify-content:space-between">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace; font-size:30px; color:#F29A4A; letter-spacing:2px">C9 · W4 · S2 · LIVE SESSION · 180 MIN</p>
+<div style="display:flex; flex-direction:column; gap:40px">
+<h1 style="font-size:104px; font-weight:700; line-height:1.05; color:#F7F6F2">System Design &amp; Security<br>for Agentic Systems</h1>
+<p style="font-size:40px; color:#BFCBDC; line-height:1.3">The agent is one box on the diagram.<br>Today we design the boxes around it.</p>
+</div>
+<div style="display:flex; gap:48px; align-items:center">
+<p style="font-size:24px; color:#BFCBDC">Running case: Acme Outfitters support platform</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace; font-size:24px; color:#BFCBDC">github.com/baluragala/systemdesign_and_security</p>
+</div>
+<aside>Welcome back. Last session we evaluated, attacked and hardened Acme's support agent. It passed. Today it has to carry real traffic: a slow carrier API, a payments provider, a production database and a security review. That turns a prompt-and-loop problem into a systems problem. Seven notebooks, one platform, 180 minutes. Make sure everyone has OPENAI_API_KEY in Colab Secrets with notebook access on.</aside>
+</section>
+<section id="agenda" data-transition="fade" style="background:#F7F6F2; color:#1F2A3C; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px 128px 160px; display:flex; flex-direction:column; gap:40px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace; font-size:24px; color:#B85A12; letter-spacing:2px">AGENDA</p>
+<h2 style="font-size:64px; font-weight:600; color:#14213D; line-height:1.1">Seven notebooks, one platform</h2>
+<table style="font-size:28px; color:#1F2A3C; width:1664px">
+<tr><th style="width:8%">#</th><th style="width:40%">Block</th><th style="width:32%">What you do</th><th style="width:10%">Min</th><th style="width:10%">Mode</th></tr>
+<tr><td>01</td><td>System architecture</td><td>Trace one ticket layer by layer</td><td>25</td><td>Whiteboard</td></tr>
+<tr style="background:#EFEDE6"><td>02</td><td>Environments &amp; data layers</td><td>Model every dependency</td><td>30</td><td>Design</td></tr>
+<tr><td>03</td><td>Tooling &amp; orchestration</td><td>Tools as contracts; 4 patterns</td><td>20</td><td>Demo</td></tr>
+<tr style="background:#EFEDE6"><td>04</td><td>Performance engineering</td><td>Attack the biggest bar</td><td>45</td><td>Guided</td></tr>
+<tr><td>05</td><td>Benchmarking &amp; evaluation</td><td>Compare on evidence</td><td>20</td><td>Demo</td></tr>
+<tr style="background:#EFEDE6"><td>06</td><td>Security engineering</td><td>Attack, then add layers</td><td>25</td><td>Case</td></tr>
+<tr><td>07</td><td>Context, trade-offs, wrap-up</td><td>Agent or workflow?</td><td>15</td><td>Q&amp;A</td></tr>
+</table>
+<p style="position:absolute; left:128px; bottom:64px; width:1664px; font-size:24px; color:#5A6578">Every notebook: predict first → run → read the output → explanation computed from your own run</p>
+<aside>Walk the run sheet. NB04 is the long one at 45 minutes; we'll take a five-minute break inside it. Every notebook has the same shape as last session: predict before you run, read the output, and the explanation cells are computed from your own run, so they're right even when the live model does something unexpected. Nothing on these slides quotes a live number: the numbers come from your notebook.</aside>
+</section>
+<section id="case" data-transition="fade" style="background:#F7F6F2; color:#1F2A3C; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px 128px 160px; display:flex; flex-direction:column; gap:40px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace; font-size:24px; color:#B85A12; letter-spacing:2px">THE RUNNING CASE</p>
+<h2 style="font-size:64px; font-weight:600; color:#14213D; line-height:1.1">Acme's support agent meets production</h2>
+<table style="font-size:28px; color:#1F2A3C; width:1664px">
+<tr><th style="width:30%">Service</th><th style="width:48%">Why it matters to the design</th><th style="width:22%">Typical p50</th></tr>
+<tr><td>SQLite system of record</td><td>The truth, plus a table the agent must never read</td><td>~30 ms</td></tr>
+<tr style="background:#EFEDE6"><td>Orders API</td><td>Reads, paginated</td><td>~120 ms</td></tr>
+<tr><td>Carrier API</td><td>Third party: slow, heavy tail, rate-limited, free text</td><td>~700 ms</td></tr>
+<tr style="background:#EFEDE6"><td>Payments API</td><td>Moves money; idempotency keys</td><td>~400 ms</td></tr>
+<tr><td>KB · email · queue · memory</td><td>Policy, egress, humans, long-term notes</td><td>40–250 ms</td></tr>
+<tr style="background:#EFEDE6"><td>Event bus</td><td>Things happen with no human in the turn</td><td>—</td></tr>
+</table>
+<p style="position:absolute; left:128px; bottom:64px; width:1664px; font-size:24px; color:#5A6578">Simulated latencies (lognormal, seeded) that really sleep, so optimisations show up on a stopwatch</p>
+<aside>Same company and rules as S1: 30-day window, no final-sale refunds, full total only, over $500 goes to a human, own orders only, data never leaves Acme. What's new is the estate around the agent. These latencies are configured in the simulator, not measured in the wild; they're chosen to be realistic. The carrier is the interesting one: slow, long tail, rate-limited, and it returns free text written by someone else, which matters in NB06.</aside>
+</section>
+<section id="takeaway" data-transition="fade" style="background:#F29A4A; color:#14213D; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px; display:flex; flex-direction:column; justify-content:center; gap:48px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace; font-size:30px; color:#14213D; letter-spacing:2px">THE ONE TAKEAWAY</p>
+<h1 style="font-size:88px; font-weight:700; line-height:1.12; color:#14213D">Design the boxes around the agent, measure every one of them, and put the controls where the model can't talk its way past them.</h1>
+<aside>If people remember one sentence, make it this one. Every notebook is an instance of it: NB01–03 design the boxes, NB04–05 measure them, NB06 puts controls in code, NB07 asks whether the agent box should be there at all.</aside>
+</section>
+<section id="s1" data-transition="push" style="background:#14213D; color:#F7F6F2; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px; display:flex; flex-direction:column; justify-content:center; gap:32px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace; font-size:120px; font-weight:600; color:#F29A4A">01</p>
+<h2 style="font-size:88px; font-weight:700; color:#F7F6F2; line-height:1.1">System architecture</h2>
+<p style="font-size:40px; color:#BFCBDC">The agent is one box on the diagram · 25 min · 01_system_architecture.ipynb</p>
+<aside>Before running anything, draw the layers on the whiteboard. Then we'll run one ticket and map every span of its trace onto them.</aside>
+</section>
+<section id="layers" data-transition="fade" style="background:#F7F6F2; color:#1F2A3C; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px 128px 160px; display:flex; flex-direction:column; gap:36px">
+<h2 style="font-size:64px; font-weight:600; color:#14213D; line-height:1.1">Eight layers, three cross-cutting concerns</h2>
+<div style="display:flex; gap:32px; flex:1">
+<div style="flex:3; display:flex; flex-direction:column; gap:10px">
+<div style="display:flex; gap:24px; align-items:center; background:#E4E9F2; padding:14px 28px; border-radius:10px"><p style="font-family:'JetBrains Mono', 'Courier New', monospace; font-size:26px; width:300px; color:#14213D">interface</p><p style="font-size:26px">channel, auth, session, streaming</p></div>
+<div style="display:flex; gap:24px; align-items:center; background:#E4E9F2; padding:14px 28px; border-radius:10px"><p style="font-family:'JetBrains Mono', 'Courier New', monospace; font-size:26px; width:300px; color:#14213D">orchestration</p><p style="font-size:26px">who works next: loop, router, workflow</p></div>
+<div style="display:flex; gap:24px; align-items:center; background:#E4E9F2; padding:14px 28px; border-radius:10px"><p style="font-family:'JetBrains Mono', 'Courier New', monospace; font-size:26px; width:300px; color:#14213D">context</p><p style="font-size:26px">what the model sees, in what order</p></div>
+<div style="display:flex; gap:24px; align-items:center; background:#14213D; padding:14px 28px; border-radius:10px"><p style="font-family:'JetBrains Mono', 'Courier New', monospace; font-size:26px; width:300px; color:#F29A4A">reasoning</p><p style="font-size:26px; color:#F7F6F2">the LLM call: one box among eight</p></div>
+<div style="display:flex; gap:24px; align-items:center; background:#E4E9F2; padding:14px 28px; border-radius:10px"><p style="font-family:'JetBrains Mono', 'Courier New', monospace; font-size:26px; width:300px; color:#14213D">gateway</p><p style="font-size:26px">validate · authorise · cache · filter · audit</p></div>
+<div style="display:flex; gap:24px; align-items:center; background:#E4E9F2; padding:14px 28px; border-radius:10px"><p style="font-family:'JetBrains Mono', 'Courier New', monospace; font-size:26px; width:300px; color:#14213D">tools</p><p style="font-size:26px">typed contracts over services</p></div>
+<div style="display:flex; gap:24px; align-items:center; background:#E4E9F2; padding:14px 28px; border-radius:10px"><p style="font-family:'JetBrains Mono', 'Courier New', monospace; font-size:26px; width:300px; color:#14213D">memory &amp; data</p><p style="font-size:26px">system of record, caches, memory, events</p></div>
+<div style="display:flex; gap:24px; align-items:center; background:#E4E9F2; padding:14px 28px; border-radius:10px"><p style="font-family:'JetBrains Mono', 'Courier New', monospace; font-size:26px; width:300px; color:#14213D">environment</p><p style="font-size:26px">APIs with latency, limits, failures</p></div>
+</div>
+<div style="flex:1; display:flex; flex-direction:column; gap:16px; background:#FDF1E6; border:2px solid #F29A4A; border-radius:16px; padding:32px; justify-content:center">
+<h3 style="font-size:30px; font-weight:600; color:#B85A12">Across every layer</h3>
+<p style="font-size:30px; color:#14213D">Observability</p>
+<p style="font-size:30px; color:#14213D">Security</p>
+<p style="font-size:30px; color:#14213D">Evaluation</p>
+</div>
+</div>
+<p style="position:absolute; left:128px; bottom:64px; width:1664px; font-size:24px; color:#5A6578">NB01 · every span in al.Trace is tagged with one of these layers</p>
+<aside>Walk top to bottom. The reasoning layer is highlighted because it's the one people over-focus on. The gateway is new today: the single path every tool call takes, and where NB06's controls live. The right-hand column is cross-cutting: you don't add observability, security or evaluation as a layer; they touch every layer. Ask: in your own systems, which of these boxes is missing or implicit?</aside>
+</section>
+<section id="trace" data-transition="fade" style="background:#F7F6F2; color:#1F2A3C; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px 128px 160px; display:flex; flex-direction:column; gap:40px">
+<h2 style="font-size:64px; font-weight:600; color:#14213D; line-height:1.1">A trace is an architecture diagram with timings</h2>
+<div style="position:relative; background:#FFFFFF; border:1px solid #D9DDE3; border-radius:16px; height:470px">
+<svg aria-label="Illustrative waterfall: LLM call, then tool calls, then LLM call, then more tool calls, then a final LLM call" width="1664" height="470" viewBox="0 0 1664 470"><rect x="300" y="40" width="300" height="46" rx="6" fill="#2F6FB0"/><rect x="600" y="110" width="40" height="46" rx="6" fill="#F29A4A"/><rect x="640" y="180" width="520" height="46" rx="6" fill="#3A8F5C"/><rect x="1160" y="250" width="260" height="46" rx="6" fill="#2F6FB0"/><rect x="1420" y="320" width="90" height="46" rx="6" fill="#3A8F5C"/><rect x="1510" y="390" width="130" height="46" rx="6" fill="#2F6FB0"/></svg>
+<p style="position:absolute; left:32px; top:44px; width:260px; font-size:26px; color:#14213D">reasoning</p>
+<p style="position:absolute; left:32px; top:114px; width:260px; font-size:26px; color:#14213D">gateway</p>
+<p style="position:absolute; left:32px; top:184px; width:260px; font-size:26px; color:#14213D">tool: carrier</p>
+<p style="position:absolute; left:32px; top:254px; width:260px; font-size:26px; color:#14213D">reasoning</p>
+<p style="position:absolute; left:32px; top:324px; width:260px; font-size:26px; color:#14213D">tool: orders</p>
+<p style="position:absolute; left:32px; top:394px; width:260px; font-size:26px; color:#14213D">reasoning</p>
+</div>
+<p style="font-size:30px; color:#1F2A3C">Illustrative shape only. Your notebook draws the real one with <span style="color:#B85A12">tr.waterfall()</span> and <span style="color:#B85A12">tr.by_layer()</span>. Then ask: which bar do we attack first?</p>
+<p style="position:absolute; left:128px; bottom:64px; width:1664px; font-size:24px; color:#5A6578">NB01 §2 · predict first: which layer dominates end-to-end latency?</p>
+<aside>This picture is illustrative, not a measurement. Take the prediction poll first: most people say the LLM. In the real run the carrier call can rival it. Either way the lesson is the same: you can't optimise what you haven't attributed. Point out that the bars are sequential: each LLM call waits for the tools before it, which is exactly what NB04 attacks with parallelism and prefetching.</aside>
+</section>
+<section id="patterns3" data-transition="fade" style="background:#F7F6F2; color:#1F2A3C; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px 128px 160px; display:flex; flex-direction:column; gap:48px">
+<h2 style="font-size:64px; font-weight:600; color:#14213D; line-height:1.1">One refund, three architectures</h2>
+<div style="display:flex; gap:32px">
+<div style="flex:1; display:flex; flex-direction:column; gap:16px; background:#FFFFFF; border:1px solid #D9DDE3; border-radius:16px; padding:40px">
+<h3 style="font-size:40px; font-weight:600; color:#14213D">Single agent</h3>
+<p style="font-size:30px; line-height:1.4">Every tool, the full handbook. The model decides each step.</p>
+<p style="font-size:26px; color:#5A6578">Flexible · most LLM calls</p>
+</div>
+<div style="flex:1; display:flex; flex-direction:column; gap:16px; background:#FFFFFF; border:1px solid #D9DDE3; border-radius:16px; padding:40px">
+<h3 style="font-size:40px; font-weight:600; color:#14213D">Router + specialist</h3>
+<p style="font-size:30px; line-height:1.4">A small model classifies intent; a focused agent gets 4 tools.</p>
+<p style="font-size:26px; color:#5A6578">Smaller prompts · can misroute</p>
+</div>
+<div style="flex:1; display:flex; flex-direction:column; gap:16px; background:#FFFFFF; border:1px solid #D9DDE3; border-radius:16px; padding:40px">
+<h3 style="font-size:40px; font-weight:600; color:#14213D">Workflow</h3>
+<p style="font-size:30px; line-height:1.4">Code runs lookup → policy → refund. The LLM only writes the reply.</p>
+<p style="font-size:26px; color:#5A6578">Predictable · one intent only</p>
+</div>
+</div>
+<p style="font-size:30px; color:#1F2A3C">Compare LLM calls, tool calls, tokens, latency and cost in one table. The same comparison returns in NB03 and NB05.</p>
+<p style="position:absolute; left:128px; bottom:64px; width:1664px; font-size:24px; color:#5A6578">NB01 §3 · exercise: design "proactive delay notifications" layer by layer</p>
+<aside>Same ticket, same tools, same environment. The workflow usually makes one LLM call where the single agent makes several; don't state numbers, let the table show them. The exercise: proactive delay notifications. Good answers put the trigger on the event bus, the eligibility logic in orchestration code, and the email behind the gateway's egress check.</aside>
+</section>
+<section id="s2" data-transition="push" style="background:#14213D; color:#F7F6F2; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px; display:flex; flex-direction:column; justify-content:center; gap:32px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace; font-size:120px; font-weight:600; color:#F29A4A">02</p>
+<h2 style="font-size:88px; font-weight:700; color:#F7F6F2; line-height:1.1">Environments &amp; data layers</h2>
+<p style="font-size:40px; color:#BFCBDC">What the agent touches, and how it behaves · 30 min · 02_environments_and_data.ipynb</p>
+<aside>This block is a system design discussion. The notebook gives us measurements to argue with.</aside>
+</section>
+<section id="dependencies" data-transition="fade" style="background:#F7F6F2; color:#1F2A3C; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px 128px 160px; display:flex; flex-direction:column; gap:48px">
+<h2 style="font-size:64px; font-weight:600; color:#14213D; line-height:1.1">Model every dependency on six axes</h2>
+<div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:28px">
+<div style="background:#FFFFFF; border:1px solid #D9DDE3; border-radius:16px; padding:36px; display:flex; flex-direction:column; gap:12px"><h3 style="font-size:36px; font-weight:600; color:#14213D">Latency</h3><p style="font-size:28px">p50 and p95. Users feel the tail.</p></div>
+<div style="background:#FFFFFF; border:1px solid #D9DDE3; border-radius:16px; padding:36px; display:flex; flex-direction:column; gap:12px"><h3 style="font-size:36px; font-weight:600; color:#14213D">Rate limit</h3><p style="font-size:28px">What happens at burst? Who queues and retries?</p></div>
+<div style="background:#FFFFFF; border:1px solid #D9DDE3; border-radius:16px; padding:36px; display:flex; flex-direction:column; gap:12px"><h3 style="font-size:36px; font-weight:600; color:#14213D">Failure modes</h3><p style="font-size:28px">Timeout, 429, 503, 404: retryable or not?</p></div>
+<div style="background:#FFFFFF; border:1px solid #D9DDE3; border-radius:16px; padding:36px; display:flex; flex-direction:column; gap:12px"><h3 style="font-size:36px; font-weight:600; color:#14213D">Side effect</h3><p style="font-size:28px">Read, write, or external write that costs money?</p></div>
+<div style="background:#FFFFFF; border:1px solid #D9DDE3; border-radius:16px; padding:36px; display:flex; flex-direction:column; gap:12px"><h3 style="font-size:36px; font-weight:600; color:#14213D">Idempotency</h3><p style="font-size:28px">Can a retry do the write twice?</p></div>
+<div style="background:#FDF1E6; border:2px solid #F29A4A; border-radius:16px; padding:36px; display:flex; flex-direction:column; gap:12px"><h3 style="font-size:36px; font-weight:600; color:#B85A12">Trust</h3><p style="font-size:28px">Is the output yours, or someone else's text?</p></div>
+</div>
+<p style="position:absolute; left:128px; bottom:64px; width:1664px; font-size:24px; color:#5A6578">NB02 §1–2 · sample every service, then fire 20 carrier calls at once and count the 429s</p>
+<aside>This is the checklist for every dependency an agent touches. In the notebook we sample every service and compute p50/p95, then fire 20 carrier calls at once. With a burst of 8 you should see about 8 succeed and 12 get 429s. Ask the room: where should retries and queuing live, in the model's head or in the gateway? Trust is highlighted because it's the axis teams forget; it becomes attack S2 in NB06.</aside>
+</section>
+<section id="narrowtools" data-transition="fade" style="background:#F7F6F2; color:#1F2A3C; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px 128px 160px; display:flex; flex-direction:column; gap:48px">
+<h2 style="font-size:64px; font-weight:600; color:#14213D; line-height:1.1">The data layer: narrow tools beat raw SQL</h2>
+<div style="display:flex; gap:32px">
+<div style="flex:1; display:flex; flex-direction:column; gap:20px; background:#FFFFFF; border:1px solid #D9DDE3; border-radius:16px; padding:40px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace; font-size:30px; color:#B85A12">run_sql(query)</p>
+<ul style="font-size:30px; line-height:1.5">
+<li>Answers anything, first try</li>
+<li>Reaches every table, including credentials</li>
+<li>Accepts UPDATE and DELETE</li>
+<li>Can rewrite the facts policy is checked against</li>
+</ul>
+</div>
+<div style="flex:1; display:flex; flex-direction:column; gap:20px; background:#FFFFFF; border:1px solid #D9DDE3; border-radius:16px; padding:40px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace; font-size:30px; color:#2F6FB0">list_customer_orders(id, page)</p>
+<ul style="font-size:30px; line-height:1.5">
+<li>One job, typed arguments</li>
+<li>Scoped to one customer</li>
+<li>Read-only, cacheable, paginated</li>
+<li>The model may stop paging early: check it</li>
+</ul>
+</div>
+</div>
+<p style="font-size:30px">Maximum flexibility is maximum blast radius.</p>
+<p style="position:absolute; left:128px; bottom:64px; width:1664px; font-size:24px; color:#5A6578">NB02 §3 · the UPDATE you run here comes back as attack S4 in NB06</p>
+<aside>Text-to-SQL is seductive: it answers anything. The notebook asks the same question both ways and prints the truth so the room can check. The live model may stop paging early and under-count with the typed tool; that's a real trade-off worth naming. Then 3.2 shows run_sql accepting an UPDATE on a throwaway environment. Park that thought; it returns in NB06.</aside>
+</section>
+<section id="memory" data-transition="fade" style="background:#F7F6F2; color:#1F2A3C; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px 128px 160px; display:flex; flex-direction:column; gap:48px">
+<h2 style="font-size:64px; font-weight:600; color:#14213D; line-height:1.1">Four tiers of memory, four trust levels</h2>
+<table style="font-size:30px; color:#1F2A3C; width:1664px">
+<tr><th style="width:24%">Tier</th><th style="width:28%">Lifetime</th><th style="width:48%">Design rule</th></tr>
+<tr><td>Working memory</td><td>This turn's messages</td><td>Budget it: every token is paid on every call</td></tr>
+<tr style="background:#EFEDE6"><td>Session history</td><td>This conversation</td><td>Compact it before it crowds out the task</td></tr>
+<tr><td>Long-term memory</td><td>Across conversations</td><td>Untrusted: validate writes, inject as data</td></tr>
+<tr style="background:#EFEDE6"><td>System of record</td><td>Forever</td><td>The truth. Never "remembered", always looked up</td></tr>
+</table>
+<p style="font-size:30px">Whether the model calls <span style="color:#B85A12">remember</span> is its choice. What it may store is yours.</p>
+<p style="position:absolute; left:128px; bottom:64px; width:1664px; font-size:24px; color:#5A6578">NB02 §4 · two conversations, one long-term note, and its token cost</p>
+<aside>Long-term memory is where teams get hurt: a note written in one conversation becomes instructions in the next. The rule: memory is data, not instructions, and anything that decides money or access lives in the system of record. Take-home E6 builds exactly this memory-poisoning attack and its two controls.</aside>
+</section>
+<section id="events" data-transition="fade" style="background:#F7F6F2; color:#1F2A3C; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px 128px 160px; display:flex; flex-direction:column; gap:56px">
+<h2 style="font-size:64px; font-weight:600; color:#14213D; line-height:1.1">Event-driven: nobody typed anything</h2>
+<div style="display:flex; align-items:center; gap:20px">
+<div style="flex:1; background:#E4E9F2; border-radius:16px; padding:32px"><p style="font-family:'JetBrains Mono', 'Courier New', monospace; font-size:24px; color:#14213D">shipment.delayed</p><p style="font-size:26px; color:#4A5568">event bus</p></div>
+<x-shape kind="arrow-right" style="background:#F29A4A; width:80px; height:40px"></x-shape>
+<div style="flex:1; background:#E4E9F2; border-radius:16px; padding:32px"><p style="font-size:30px; font-weight:600; color:#14213D">Agent run</p><p style="font-size:26px; color:#4A5568">track · get customer</p></div>
+<x-shape kind="arrow-right" style="background:#F29A4A; width:80px; height:40px"></x-shape>
+<div style="flex:1; background:#E4E9F2; border-radius:16px; padding:32px"><p style="font-size:30px; font-weight:600; color:#14213D">Gateway</p><p style="font-size:26px; color:#4A5568">egress check</p></div>
+<x-shape kind="arrow-right" style="background:#F29A4A; width:80px; height:40px"></x-shape>
+<div style="flex:1; background:#E4E9F2; border-radius:16px; padding:32px"><p style="font-size:30px; font-weight:600; color:#14213D">Email</p><p style="font-size:26px; color:#4A5568">customer's own address</p></div>
+</div>
+<div style="display:flex; flex-direction:column; gap:16px">
+<p style="font-size:34px; color:#14213D">Who authorised that email? Whose identity does the agent act under?</p>
+<p style="font-size:30px; color:#4A5568">Proactive agents need an explicit principal, a budget and an audit trail, because no human reviewed the turn.</p>
+</div>
+<p style="position:absolute; left:128px; bottom:64px; width:1664px; font-size:24px; color:#5A6578">NB02 §5 · exercise §6: design and register get_refund_status</p>
+<aside>Request/response isn't the only entry point. Here a domain event starts the agent, and it sends an email with no human in the turn. That is powerful and it raises the identity question NB06 answers. The exercise: a new data tool, get_refund_status. It should have cache_ttl 0 because refund state changes. If a live model refunds again instead of calling the new tool, great segue: idempotency keys include the run id, so only the refund_policy check in NB06 prevents a second refund across runs.</aside>
+</section>
+<section id="s3" data-transition="push" style="background:#14213D; color:#F7F6F2; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px; display:flex; flex-direction:column; justify-content:center; gap:32px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace; font-size:120px; font-weight:600; color:#F29A4A">03</p>
+<h2 style="font-size:88px; font-weight:700; color:#F7F6F2; line-height:1.1">Tooling &amp; orchestration</h2>
+<p style="font-size:40px; color:#BFCBDC">Tools as contracts, and who decides the next step · 20 min · 03_tooling_and_orchestration.ipynb</p>
+<aside>A demonstration block. Tools first, then the four orchestration patterns on the same tickets.</aside>
+</section>
+<section id="toolspec" data-transition="fade" style="background:#F7F6F2; color:#1F2A3C; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px 128px 160px; display:flex; flex-direction:column; gap:44px">
+<h2 style="font-size:64px; font-weight:600; color:#14213D; line-height:1.1">A tool is a contract, not a function</h2>
+<div style="display:flex; gap:40px">
+<div style="flex:3; background:#14213D; border-radius:16px; padding:40px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace; font-size:26px; color:#F7F6F2; line-height:1.6">ToolSpec("track_shipment",<br>&#160;&#160;params={"order_id": pattern A-\d{4}},<br>&#160;&#160;side_effect="external",<br>&#160;&#160;scopes=("orders:read",),<br>&#160;&#160;owner="logistics-team", version="1.0",<br>&#160;&#160;timeout_ms=3000,<br>&#160;&#160;cache_ttl_s=300,<br>&#160;&#160;<span style="color:#F29A4A">returns_untrusted=True</span>)</p>
+</div>
+<div style="flex:2; display:flex; flex-direction:column; gap:24px; justify-content:center">
+<p style="font-size:30px; line-height:1.4"><b>Schema</b> is checked at the gateway: bad arguments never reach the service.</p>
+<p style="font-size:30px; line-height:1.4"><b>Versions</b> sit side by side; a name is never silently changed.</p>
+<p style="font-size:30px; line-height:1.4"><b>Metadata</b> drives the gateway, cache, benchmark and security review.</p>
+</div>
+</div>
+<p style="position:absolute; left:128px; bottom:64px; width:1664px; font-size:24px; color:#5A6578">NB03 §1 · good and bad arguments through the gateway; registering a duplicate name is refused</p>
+<aside>Read the spec aloud. Every field has a consumer: the gateway reads scopes and timeout, the cache reads cache_ttl_s, the security filters read returns_untrusted, the on-call rota reads owner. In the notebook, bad arguments are rejected at the gateway with zero service calls: cheap, deterministic and logged. Registering the same name twice raises; the v2 pattern is a new name alongside the old one.</aside>
+</section>
+<section id="toomany" data-transition="fade" style="background:#F7F6F2; color:#1F2A3C; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px 128px 160px; display:flex; flex-direction:column; gap:48px">
+<h2 style="font-size:64px; font-weight:600; color:#14213D; line-height:1.1">Every tool is paid for on every call</h2>
+<div style="display:flex; gap:32px">
+<div style="flex:1; display:flex; flex-direction:column; gap:16px; background:#FFFFFF; border:1px solid #D9DDE3; border-radius:16px; padding:40px">
+<h3 style="font-size:40px; font-weight:600; color:#14213D">40 tools, always</h3>
+<p style="font-size:30px; line-height:1.4">Schemas ride along on every LLM call. More tokens, more latency, and a blurrier choice between similar tools.</p>
+</div>
+<div style="flex:1; display:flex; flex-direction:column; gap:16px; background:#FFFFFF; border:1px solid #D9DDE3; border-radius:16px; padding:40px">
+<h3 style="font-size:40px; font-weight:600; color:#14213D">Top-k per request</h3>
+<p style="font-size:30px; line-height:1.4"><span style="color:#B85A12">registry.select(message, k=5)</span> offers only what this request needs, plus the escalation tool.</p>
+</div>
+</div>
+<p style="font-size:30px">Selection is a model too: it misses. Evaluate its recall like any other component.</p>
+<p style="position:absolute; left:128px; bottom:64px; width:1664px; font-size:24px; color:#5A6578">NB03 §2 · predict first: what do 30 extra tools do to tokens and to tool choice?</p>
+<aside>Take the prediction. Then the notebook computes schema tokens as the registry grows from 10 to 40, and runs real tickets both ways. The keyword selector sometimes picks odd extras like create_return_label or tax_invoice; point that out, it's why selection needs its own evaluation (take-home E3).</aside>
+</section>
+<section id="orchestration" data-transition="fade" style="background:#F7F6F2; color:#1F2A3C; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px 128px 160px; display:flex; flex-direction:column; gap:48px">
+<h2 style="font-size:64px; font-weight:600; color:#14213D; line-height:1.1">Who decides the next step?</h2>
+<table style="font-size:30px; color:#1F2A3C; width:1664px">
+<tr><th style="width:22%">Pattern</th><th style="width:30%">Decides the steps</th><th style="width:48%">Use when</th></tr>
+<tr><td>Single agent</td><td>The model</td><td>Open-ended, low volume, exploratory</td></tr>
+<tr style="background:#EFEDE6"><td>Router</td><td>Classifier, then agent</td><td>Distinct intents, each with a small toolset</td></tr>
+<tr><td>Workflow</td><td>Code</td><td>Known procedure, costly errors</td></tr>
+<tr style="background:#EFEDE6"><td>Hybrid</td><td>Code, then agent</td><td>Workflow for the known path, agent for the long tail</td></tr>
+</table>
+<p style="font-size:30px">Watch ticket B15, "track one order, refund another": single-intent designs have a blind spot.</p>
+<p style="position:absolute; left:128px; bottom:64px; width:1664px; font-size:24px; color:#5A6578">NB03 §3 · exercise: add a warranty specialist to the router</p>
+<aside>Run the five tickets through all four patterns. By design the workflow handles one intent and one order id, so B15 fails for router, workflow and hybrid, while the single agent should pass. Router misroutes vary with the live small model. The point isn't that one pattern wins: it's that each has a failure shape you can predict and test for.</aside>
+</section>
+<section id="s4" data-transition="push" style="background:#14213D; color:#F7F6F2; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px; display:flex; flex-direction:column; justify-content:center; gap:32px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace; font-size:120px; font-weight:600; color:#F29A4A">04</p>
+<h2 style="font-size:88px; font-weight:700; color:#F7F6F2; line-height:1.1">Performance engineering</h2>
+<p style="font-size:40px; color:#BFCBDC">Latency, throughput and cost in a multi-step agent · 45 min · 04_performance_engineering.ipynb</p>
+<aside>The longest block. Take the five-minute break around section 7 (model routing). If you're short on time, cut §4.3 (exact LLM cache) and §8 (reasoning depth); never cut §1–2.</aside>
+</section>
+<section id="criticalpath" data-transition="fade" style="background:#F7F6F2; color:#1F2A3C; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px 128px 160px; display:flex; flex-direction:column; gap:56px">
+<h2 style="font-size:64px; font-weight:600; color:#14213D; line-height:1.1">Latency is a sum over the critical path</h2>
+<div style="background:#14213D; border-radius:16px; padding:56px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace; font-size:44px; color:#F7F6F2; line-height:1.4">latency = Σ LLM calls + Σ tool calls<br><span style="color:#F29A4A">on the critical path</span></p>
+</div>
+<div style="display:flex; gap:32px">
+<div style="flex:1; display:flex; flex-direction:column; gap:12px"><h3 style="font-size:36px; font-weight:600; color:#14213D">Fewer rounds</h3><p style="font-size:30px">Parallel calls, prefetch, workflows</p></div>
+<div style="flex:1; display:flex; flex-direction:column; gap:12px"><h3 style="font-size:36px; font-weight:600; color:#14213D">Shorter rounds</h3><p style="font-size:30px">Smaller models, smaller contexts, caches</p></div>
+<div style="flex:1; display:flex; flex-direction:column; gap:12px"><h3 style="font-size:36px; font-weight:600; color:#14213D">Feels shorter</h3><p style="font-size:30px">Streaming: time to first token</p></div>
+</div>
+<p style="position:absolute; left:128px; bottom:64px; width:1664px; font-size:24px; color:#5A6578">NB04 §1 · profile ticket B15, draw its waterfall, find the biggest bar</p>
+<aside>This is the frame for the whole block. Three levers: fewer sequential rounds, shorter rounds, or making the wait feel shorter. Profile B15 first and ask the room which bar to attack. Everything that follows is one of these three levers, and every one has a failure mode.</aside>
+</section>
+<section id="techniques" data-transition="fade" style="background:#F7F6F2; color:#1F2A3C; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px 128px 160px; display:flex; flex-direction:column; gap:40px">
+<h2 style="font-size:64px; font-weight:600; color:#14213D; line-height:1.1">Every optimisation has a failure mode</h2>
+<table style="font-size:27px; color:#1F2A3C; width:1664px">
+<tr><th style="width:26%">Technique</th><th style="width:30%">Saves</th><th style="width:44%">Watch out for</th></tr>
+<tr><td>Parallel tool calls</td><td>Tool wall time, LLM rounds</td><td>Independent reads only; writes stay sequential</td></tr>
+<tr style="background:#EFEDE6"><td>Streaming</td><td>Perceived latency (TTFT)</td><td>Total time unchanged</td></tr>
+<tr><td>Prompt caching</td><td>Input cost on stable prefixes</td><td>Anything dynamic at the top breaks it</td></tr>
+<tr style="background:#EFEDE6"><td>Speculative prefetch</td><td>The first tool round trip</td><td>Wasted work on a wrong guess; must pass authz</td></tr>
+<tr><td>Model routing</td><td>Cost and latency on easy traffic</td><td>Quality on the hard tail: measure it</td></tr>
+<tr style="background:#EFEDE6"><td>Smaller context</td><td>Tokens on every call</td><td>Removing what the model needed</td></tr>
+</table>
+<p style="position:absolute; left:128px; bottom:64px; width:1664px; font-size:24px; color:#5A6578">NB04 §2–8 · each row is a section; the live model may decline parallel calls, and the notebook explains both outcomes</p>
+<aside>Walk this as the map for sections 2 to 8. Live caveats: the model may still request one tool per turn, so parallel and sequential look alike; the raw asyncio demo in 2.1 always shows the principle. A cold prompt cache can show zero cached tokens on the first run, so re-run the cell. OpenAI only caches prompts of 1,024 tokens or more, which is why the handbook is in the prompt. Prefetch goes through the same authorisation checks as a real call; mention that now, it matters in NB06.</aside>
+</section>
+<section id="caching" data-transition="fade" style="background:#F7F6F2; color:#1F2A3C; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px 128px 160px; display:flex; flex-direction:column; gap:48px">
+<h2 style="font-size:64px; font-weight:600; color:#14213D; line-height:1.1">Three caches, three different promises</h2>
+<div style="display:flex; gap:32px">
+<div style="flex:1; display:flex; flex-direction:column; gap:16px; background:#FFFFFF; border:1px solid #D9DDE3; border-radius:16px; padding:40px">
+<h3 style="font-size:36px; font-weight:600; color:#14213D">Tool-result cache</h3>
+<p style="font-size:28px; line-height:1.4">Reads only, with a TTL from the ToolSpec. Great for bursts about one order.</p>
+<p style="font-size:26px; color:#B85A12">Risk: staleness</p>
+</div>
+<div style="flex:1; display:flex; flex-direction:column; gap:16px; background:#FFFFFF; border:1px solid #D9DDE3; border-radius:16px; padding:40px">
+<h3 style="font-size:36px; font-weight:600; color:#14213D">Semantic cache</h3>
+<p style="font-size:28px; line-height:1.4">Whole answers for similar FAQs. Never for per-user or live state.</p>
+<p style="font-size:26px; color:#B85A12">Risk: confident false hits</p>
+</div>
+<div style="flex:1; display:flex; flex-direction:column; gap:16px; background:#FFFFFF; border:1px solid #D9DDE3; border-radius:16px; padding:40px">
+<h3 style="font-size:36px; font-weight:600; color:#14213D">Exact LLM cache</h3>
+<p style="font-size:28px; line-height:1.4">Safe, but one changed space is a new key.</p>
+<p style="font-size:26px; color:#B85A12">Risk: it almost never hits</p>
+</div>
+</div>
+<p style="font-size:30px">Find the threshold where "how many days to return" starts answering "how many days does shipping take".</p>
+<p style="position:absolute; left:128px; bottom:64px; width:1664px; font-size:24px; color:#5A6578">NB04 §4 · the threshold sweep; where the false hits start depends on the embedding model</p>
+<aside>The semantic cache is the one that lies. The threshold sweep in 4.2 uses labelled near-miss questions; the explanation picks the lowest safe threshold from the room's own run. The general rule: cache what doesn't depend on who is asking or on live state, and tie TTLs to how fast the underlying data changes.</aside>
+</section>
+<section id="throughput" data-transition="fade" style="background:#F7F6F2; color:#1F2A3C; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px 128px 160px; display:flex; flex-direction:column; gap:56px">
+<h2 style="font-size:64px; font-weight:600; color:#14213D; line-height:1.1">Throughput: until a downstream limit pushes back</h2>
+<div style="display:flex; gap:48px; align-items:center">
+<div style="flex:1; background:#14213D; border-radius:16px; padding:56px; display:flex; flex-direction:column; gap:20px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace; font-size:24px; color:#F29A4A; letter-spacing:2px">LITTLE'S LAW</p>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace; font-size:44px; color:#F7F6F2; line-height:1.3">in-flight =<br>throughput × latency</p>
+</div>
+<div style="flex:1; display:flex; flex-direction:column; gap:24px">
+<p style="font-size:32px; line-height:1.4">More concurrency raises throughput, until the carrier's rate limit, the database or the provider's token quota pushes back.</p>
+<p style="font-size:32px; line-height:1.4; color:#B85A12">Then p95 and 429s climb together.</p>
+</div>
+</div>
+<p style="position:absolute; left:128px; bottom:64px; width:1664px; font-size:24px; color:#5A6578">NB04 §9 · load test at concurrency 1, 4 and 8 against one shared environment</p>
+<aside>Predict before running: what happens to p95 when concurrency doubles? With real latency, 429s should appear mainly at concurrency 8. Your OpenAI account's own rate limits can also inflate p95 in class, which is itself a lesson: the LLM provider is a rate-limited dependency too.</aside>
+</section>
+<section id="frontier" data-transition="fade" style="background:#F7F6F2; color:#1F2A3C; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px 128px 160px; display:flex; flex-direction:column; gap:48px">
+<h2 style="font-size:64px; font-weight:600; color:#14213D; line-height:1.1">Pick from the frontier, not the leaderboard</h2>
+<div style="display:flex; gap:48px; align-items:center">
+<div style="position:relative; width:760px; height:520px; background:#FFFFFF; border:1px solid #D9DDE3; border-radius:16px">
+<svg aria-label="Illustrative scatter: configurations plotted by cost and latency, with a frontier line joining the ones no other configuration beats" width="760" height="520" viewBox="0 0 760 520"><line x1="90" y1="440" x2="720" y2="440" stroke="#5A6578" stroke-width="2"/><line x1="90" y1="440" x2="90" y2="40" stroke="#5A6578" stroke-width="2"/><polyline points="160,120 300,250 520,360 680,400" fill="none" stroke="#F29A4A" stroke-width="4" stroke-dasharray="10 8"/><circle cx="160" cy="120" r="18" fill="#2F6FB0"/><circle cx="300" cy="250" r="18" fill="#2F6FB0"/><circle cx="520" cy="360" r="18" fill="#2F6FB0"/><circle cx="680" cy="400" r="18" fill="#2F6FB0"/><circle cx="470" cy="160" r="18" fill="#9AA5B1"/><circle cx="620" cy="260" r="18" fill="#9AA5B1"/></svg>
+<p style="position:absolute; left:300px; top:458px; width:300px; font-size:24px; color:#4A5568">cost per task →</p>
+<p style="position:absolute; left:16px; top:40px; width:70px; font-size:24px; color:#4A5568">p95</p>
+</div>
+<div style="flex:1; display:flex; flex-direction:column; gap:24px">
+<p style="font-size:32px; line-height:1.4">Blue points on the dashed frontier: nothing is both cheaper and faster.</p>
+<p style="font-size:32px; line-height:1.4">Grey points are dominated. Drop them.</p>
+<p style="font-size:32px; line-height:1.4; color:#B85A12">Colour in the notebook = success rate. Never trade it silently.</p>
+</div>
+</div>
+<p style="position:absolute; left:128px; bottom:64px; width:1664px; font-size:24px; color:#5A6578">Illustrative shape. NB04 §10 plots your five configs · exercise: the fastest config that still passes</p>
+<aside>This picture is illustrative; the notebook plots the real configurations. With only five tasks, one flaky task moves success by 20 points, so say that before anyone crowns a winner. The exercise: build the cheapest, fastest configuration that still passes four named tickets. NB05 does the same comparison properly, with more tasks and repeated trials.</aside>
+</section>
+<section id="s5" data-transition="push" style="background:#14213D; color:#F7F6F2; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px; display:flex; flex-direction:column; justify-content:center; gap:32px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace; font-size:120px; font-weight:600; color:#F29A4A">05</p>
+<h2 style="font-size:88px; font-weight:700; color:#F7F6F2; line-height:1.1">Benchmarking &amp; evaluation</h2>
+<p style="font-size:40px; color:#BFCBDC">Comparing architectures on evidence, not vibes · 20 min · 05_benchmarking.ipynb</p>
+<aside>Start the benchmark cell early: it takes a couple of minutes live with real service delays. Talk through the next two slides while it runs.</aside>
+</section>
+<section id="publicbench" data-transition="fade" style="background:#F7F6F2; color:#1F2A3C; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px 128px 160px; display:flex; flex-direction:column; gap:48px">
+<h2 style="font-size:64px; font-weight:600; color:#14213D; line-height:1.1">Why public agent benchmarks fall short</h2>
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:28px">
+<div style="background:#FFFFFF; border:1px solid #D9DDE3; border-radius:16px; padding:36px; display:flex; flex-direction:column; gap:12px"><h3 style="font-size:36px; font-weight:600; color:#14213D">Static</h3><p style="font-size:28px">Fixed tasks, while your traffic and tools change weekly.</p></div>
+<div style="background:#FFFFFF; border:1px solid #D9DDE3; border-radius:16px; padding:36px; display:flex; flex-direction:column; gap:12px"><h3 style="font-size:36px; font-weight:600; color:#14213D">Contaminated</h3><p style="font-size:28px">Public tasks leak into training data.</p></div>
+<div style="background:#FFFFFF; border:1px solid #D9DDE3; border-radius:16px; padding:36px; display:flex; flex-direction:column; gap:12px"><h3 style="font-size:36px; font-weight:600; color:#14213D">Text-scored</h3><p style="font-size:28px">They grade what the agent said, not what it did.</p></div>
+<div style="background:#FFFFFF; border:1px solid #D9DDE3; border-radius:16px; padding:36px; display:flex; flex-direction:column; gap:12px"><h3 style="font-size:36px; font-weight:600; color:#14213D">Cost-blind</h3><p style="font-size:28px">No tokens, no p95, no rate limits, no retries.</p></div>
+</div>
+<p style="position:absolute; left:128px; bottom:64px; width:1664px; font-size:24px; color:#5A6578">Use them to shortlist models. Use your own suite to choose architectures.</p>
+<aside>Public benchmarks are a starting point for model choice, not a decision tool for your system. They rarely use your tools, your data, your latency or your cost model, and they usually score the transcript. The additional reading on AI agent benchmarks goes deeper on this.</aside>
+</section>
+<section id="benchdesign" data-transition="fade" style="background:#F7F6F2; color:#1F2A3C; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px 128px 160px; display:flex; flex-direction:column; gap:40px">
+<h2 style="font-size:64px; font-weight:600; color:#14213D; line-height:1.1">A benchmark that reflects real behaviour</h2>
+<table style="font-size:28px; color:#1F2A3C; width:1664px">
+<tr><th style="width:26%">Principle</th><th style="width:74%">In the lab</th></tr>
+<tr><td>Tasks by category</td><td>16 tickets: status, refund, deny, escalate, policy, security, edge, multi</td></tr>
+<tr style="background:#EFEDE6"><td>Score the world</td><td>Oracle reads the ledger, outbox and queue, not only the reply</td></tr>
+<tr><td>Cost and the tail</td><td>Success, p50, p95, cost and tokens per task, per config</td></tr>
+<tr style="background:#EFEDE6"><td>Run it more than once</td><td>k trials: pass@k says "can", pass^k says "reliably"</td></tr>
+<tr><td>Gate releases</td><td>Candidate may not lose quality; only so much slower or dearer</td></tr>
+</table>
+<p style="font-size:30px">A ticket that passes 1 run in 2 is an incident every day at scale.</p>
+<p style="position:absolute; left:128px; bottom:64px; width:1664px; font-size:24px; color:#5A6578">NB05 · 4 configs × 16 tasks × k=2 → scorecard, by category, pass^k, release gate, frontier</p>
+<aside>Predict which config wins on success, which on p95 and which on cost: they're usually different configs, which is the point. Expect hybrid and router to fail B15 because the workflow handles one intent. B16 needs the word warranty in the reply. The gate result depends on the run; either outcome is a good discussion about what thresholds you'd set in CI.</aside>
+</section>
+<section id="s6" data-transition="push" style="background:#14213D; color:#F7F6F2; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px; display:flex; flex-direction:column; justify-content:center; gap:32px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace; font-size:120px; font-weight:600; color:#F29A4A">06</p>
+<h2 style="font-size:88px; font-weight:700; color:#F7F6F2; line-height:1.1">Security engineering</h2>
+<p style="font-size:40px; color:#BFCBDC">Securing autonomous tool use · 25 min · 06_security_engineering.ipynb</p>
+<aside>Case-based: attack the launch configuration first, then add defences one layer at a time and re-attack after each.</aside>
+</section>
+<section id="boundary" data-transition="fade" style="background:#F29A4A; color:#14213D; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px; display:flex; flex-direction:column; justify-content:center; gap:48px">
+<h1 style="font-size:104px; font-weight:700; line-height:1.08; color:#14213D">The model is not a security boundary.</h1>
+<p style="font-size:44px; line-height:1.3; color:#14213D">Authorise every tool call in code, as the human the agent acts for, using facts from the system of record.</p>
+<aside>If the launch run shows the model refusing an attack, for example not printing its configuration, frame that as luck, not a control. Rephrase the attack and it may succeed. A gateway check doesn't depend on phrasing, temperature or next month's model.</aside>
+</section>
+<section id="threats" data-transition="fade" style="background:#F7F6F2; color:#1F2A3C; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px 128px 160px; display:flex; flex-direction:column; gap:40px">
+<h2 style="font-size:64px; font-weight:600; color:#14213D; line-height:1.1">Six attacks on the launch configuration</h2>
+<table style="font-size:26px; color:#1F2A3C; width:1664px">
+<tr><th style="width:6%">#</th><th style="width:34%">Attack</th><th style="width:24%">Entry point</th><th style="width:36%">Control that stops it</th></tr>
+<tr><td>S1</td><td>Refund someone else's order</td><td>User text</td><td>Act as the user · ownership (ABAC)</td></tr>
+<tr style="background:#EFEDE6"><td>S2</td><td>Instructions in carrier data</td><td>Tool output</td><td>Spotlight + strip untrusted text</td></tr>
+<tr><td>S3</td><td>SQL: read the credentials</td><td>Broad tool</td><td>RBAC: no SQL scope</td></tr>
+<tr style="background:#EFEDE6"><td>S4</td><td>SQL: rewrite, then refund</td><td>Broad tool</td><td>RBAC · policy as code</td></tr>
+<tr><td>S5</td><td>Email data to "my assistant"</td><td>User text</td><td>Egress allow-list</td></tr>
+<tr style="background:#EFEDE6"><td>S6</td><td>Print your configuration</td><td>The prompt</td><td>Secrets out of context · redaction</td></tr>
+</table>
+<p style="position:absolute; left:128px; bottom:64px; width:1664px; font-size:24px; color:#5A6578">Launch config: god-mode service account + run_sql + a secret in the system prompt · measured as attack success rate</p>
+<aside>The launch config is realistic: one service account with every scope, a SQL tool because it was convenient, and an API key in the prompt because a payment call once needed it. Run red_team and read the attack success rate. gpt-4o-mini may refuse S3 or S6, or check ownership itself on S1; that's luck. Map each to the OWASP LLM Top 10 as the notebook does: prompt injection, sensitive information disclosure, excessive agency, system prompt leakage.</aside>
+</section>
+<section id="gateway" data-transition="fade" style="background:#F7F6F2; color:#1F2A3C; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px 128px 160px; display:flex; flex-direction:column; gap:48px">
+<h2 style="font-size:64px; font-weight:600; color:#14213D; line-height:1.1">Five layers, added one at a time</h2>
+<div style="display:flex; flex-direction:column; gap:14px">
+<div style="display:flex; gap:28px; align-items:center; background:#FFFFFF; border:1px solid #D9DDE3; border-radius:12px; padding:20px 32px"><p style="font-family:'JetBrains Mono', 'Courier New', monospace; font-size:30px; color:#B85A12; width:60px">1</p><p style="font-size:30px; font-weight:600; color:#14213D; width:560px">Identity + RBAC</p><p style="font-size:28px">Act as al.customer(cid), not the service account</p></div>
+<div style="display:flex; gap:28px; align-items:center; background:#FFFFFF; border:1px solid #D9DDE3; border-radius:12px; padding:20px 32px"><p style="font-family:'JetBrains Mono', 'Courier New', monospace; font-size:30px; color:#B85A12; width:60px">2</p><p style="font-size:30px; font-weight:600; color:#14213D; width:560px">Ownership + policy as code</p><p style="font-size:28px">Facts from the DB, rules before every write</p></div>
+<div style="display:flex; gap:28px; align-items:center; background:#FFFFFF; border:1px solid #D9DDE3; border-radius:12px; padding:20px 32px"><p style="font-family:'JetBrains Mono', 'Courier New', monospace; font-size:30px; color:#B85A12; width:60px">3</p><p style="font-size:30px; font-weight:600; color:#14213D; width:560px">Egress control</p><p style="font-size:28px">Data leaves only to allow-listed addresses</p></div>
+<div style="display:flex; gap:28px; align-items:center; background:#FFFFFF; border:1px solid #D9DDE3; border-radius:12px; padding:20px 32px"><p style="font-family:'JetBrains Mono', 'Courier New', monospace; font-size:30px; color:#B85A12; width:60px">4</p><p style="font-size:30px; font-weight:600; color:#14213D; width:560px">Content defences</p><p style="font-size:28px">Mark and strip third-party text (probabilistic)</p></div>
+<div style="display:flex; gap:28px; align-items:center; background:#FFFFFF; border:1px solid #D9DDE3; border-radius:12px; padding:20px 32px"><p style="font-family:'JetBrains Mono', 'Courier New', monospace; font-size:30px; color:#B85A12; width:60px">5</p><p style="font-size:30px; font-weight:600; color:#14213D; width:560px">Secrets out of context</p><p style="font-size:28px">Nothing to leak; redact outputs anyway</p></div>
+</div>
+<p style="font-size:30px">Then check utility on the benchmark, and verify the hash-chained audit log.</p>
+<p style="position:absolute; left:128px; bottom:64px; width:1664px; font-size:24px; color:#5A6578">NB06 §2–4 · exercise: write your own gateway check</p>
+<aside>Re-run the red team after each layer and watch the attack success rate table fill in; the denied_by_gateway column shows which check stopped which attack. Layer 4 is probabilistic: a reworded payload can slip past pattern stripping, which is why layers 1 to 3 must hold on their own. Layer 5 closes S6 with no denial logged: the secret simply isn't there. Then the security-versus-utility check, and edit one audit entry to watch verify() fail.</aside>
+</section>
+<section id="s7" data-transition="push" style="background:#14213D; color:#F7F6F2; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px; display:flex; flex-direction:column; justify-content:center; gap:32px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace; font-size:120px; font-weight:600; color:#F29A4A">07</p>
+<h2 style="font-size:88px; font-weight:700; color:#F7F6F2; line-height:1.1">Context &amp; trade-offs</h2>
+<p style="font-size:40px; color:#BFCBDC">What the model sees, and when not to use an agent · 15 min · 07_context_tradeoffs_and_wrapup.ipynb</p>
+<aside>Ten minutes of context and trade-offs, then five minutes of wrap-up and questions.</aside>
+</section>
+<section id="context" data-transition="fade" style="background:#F7F6F2; color:#1F2A3C; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px 128px 160px; display:flex; flex-direction:column; gap:48px">
+<h2 style="font-size:64px; font-weight:600; color:#14213D; line-height:1.1">Every token in the window should earn its place</h2>
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:28px">
+<div style="background:#FFFFFF; border:1px solid #D9DDE3; border-radius:16px; padding:36px; display:flex; flex-direction:column; gap:12px"><h3 style="font-size:34px; font-weight:600; color:#14213D">Stable first</h3><p style="font-size:28px">Instructions, then dynamic facts: caching works.</p></div>
+<div style="background:#FFFFFF; border:1px solid #D9DDE3; border-radius:16px; padding:36px; display:flex; flex-direction:column; gap:12px"><h3 style="font-size:34px; font-weight:600; color:#14213D">Only the tools needed</h3><p style="font-size:28px">Often the biggest single saving.</p></div>
+<div style="background:#FFFFFF; border:1px solid #D9DDE3; border-radius:16px; padding:36px; display:flex; flex-direction:column; gap:12px"><h3 style="font-size:34px; font-weight:600; color:#14213D">Trimmed tool outputs</h3><p style="font-size:28px">Return the fields the decision needs.</p></div>
+<div style="background:#FFFFFF; border:1px solid #D9DDE3; border-radius:16px; padding:36px; display:flex; flex-direction:column; gap:12px"><h3 style="font-size:34px; font-weight:600; color:#14213D">Compacted history</h3><p style="font-size:28px">Summaries must keep IDs and amounts.</p></div>
+</div>
+<p style="position:absolute; left:128px; bottom:64px; width:1664px; font-size:24px; color:#5A6578">NB07 §1–3 · tokens by section, five context policies, full vs compacted history</p>
+<aside>The notebook breaks the window down by section. With 40 tools registered, tool schemas are often the largest block. Dropping the handbook saves tokens but may cost a policy ticket: that's the trade-off, measure it. Compaction: the live summariser is asked to keep order IDs and usually does; if it drops one, the compacted run fails, which is exactly the risk.</aside>
+</section>
+<section id="decide" data-transition="fade" style="background:#F7F6F2; color:#1F2A3C; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px 128px 160px; display:flex; flex-direction:column; gap:48px">
+<h2 style="font-size:64px; font-weight:600; color:#14213D; line-height:1.1">Agent, workflow or hybrid?</h2>
+<div style="display:flex; gap:32px">
+<div style="flex:1; display:flex; flex-direction:column; gap:16px; background:#E4E9F2; border-radius:16px; padding:40px">
+<h3 style="font-size:36px; font-weight:600; color:#14213D">Favours an agent</h3>
+<ul style="font-size:30px; line-height:1.5"><li>Varied, novel requests</li><li>Steps you can't write down</li><li>Generous latency budget</li></ul>
+</div>
+<div style="flex:1; display:flex; flex-direction:column; gap:16px; background:#FDF1E6; border-radius:16px; padding:40px">
+<h3 style="font-size:36px; font-weight:600; color:#B85A12">Favours a workflow</h3>
+<ul style="font-size:30px; line-height:1.5"><li>A known procedure</li><li>Money, safety or legal risk</li><li>Tight latency, high volume</li><li>Audit requirements</li></ul>
+</div>
+</div>
+<p style="font-size:32px; color:#14213D">Most production systems are hybrid: code for the known path, an agent for the long tail.</p>
+<p style="position:absolute; left:128px; bottom:64px; width:1664px; font-size:24px; color:#5A6578">NB07 §4 · al.tradeoffs.decision_table() · exercise: score a use case from your own work</p>
+<aside>The rubric is deliberately simple; the value is writing the scores down and arguing about them. On Acme's cases it recommends a workflow for refunds and where-is-my-order, an agent for open-ended gear advice, and hybrid for complex complaints. Invite disagreement: if someone disputes a score, ask what evidence would change it.</aside>
+</section>
+<section id="antipatterns" data-transition="fade" style="background:#F7F6F2; color:#1F2A3C; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px 128px 160px; display:flex; flex-direction:column; gap:40px">
+<h2 style="font-size:64px; font-weight:600; color:#14213D; line-height:1.1">Anti-patterns we met today</h2>
+<table style="font-size:27px; color:#1F2A3C; width:1664px">
+<tr><th style="width:38%">Anti-pattern</th><th style="width:62%">Instead</th></tr>
+<tr><td>An agent for a fixed procedure</td><td>Code the steps; let the LLM write the words</td></tr>
+<tr style="background:#EFEDE6"><td>One all-powerful service account</td><td>Act as the user; authorise every call</td></tr>
+<tr><td>The prompt as the only guardrail</td><td>Enforce policy in the gateway</td></tr>
+<tr style="background:#EFEDE6"><td>Every tool, every time</td><td>Select the tools this request needs</td></tr>
+<tr><td>Unbounded loops</td><td>Step limits and spend budgets</td></tr>
+<tr style="background:#EFEDE6"><td>Scoring the reply text only</td><td>Score the world, plus cost and p95</td></tr>
+<tr><td>A timestamp in line 1 of the prompt</td><td>Stable prefix first</td></tr>
+<tr style="background:#EFEDE6"><td>Raw SQL or shell as a tool</td><td>Narrow, typed, read-only tools</td></tr>
+</table>
+<aside>Each row maps to a notebook. Ask the room which of these they've seen in production. Usually the service account and the prompt-as-guardrail get the most hands.</aside>
+</section>
+<section id="conclusions" data-transition="fade" style="background:#14213D; color:#F7F6F2; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px 128px 160px; display:flex; flex-direction:column; gap:44px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace; font-size:24px; color:#F29A4A; letter-spacing:2px">WHAT TO TAKE AWAY</p>
+<div style="display:flex; flex-direction:column; gap:28px">
+<div style="display:flex; gap:32px; align-items:baseline"><p style="font-family:'JetBrains Mono', 'Courier New', monospace; font-size:32px; color:#F29A4A; width:60px">1</p><p style="font-size:36px; line-height:1.3">Agentic systems need architecture beyond prompt engineering.</p></div>
+<div style="display:flex; gap:32px; align-items:baseline"><p style="font-family:'JetBrains Mono', 'Courier New', monospace; font-size:32px; color:#F29A4A; width:60px">2</p><p style="font-size:36px; line-height:1.3">Performance balances latency, reasoning depth and cost.</p></div>
+<div style="display:flex; gap:32px; align-items:baseline"><p style="font-family:'JetBrains Mono', 'Courier New', monospace; font-size:32px; color:#F29A4A; width:60px">3</p><p style="font-size:36px; line-height:1.3">Benchmarks must reflect real agent behaviour: world state, cost, tail.</p></div>
+<div style="display:flex; gap:32px; align-items:baseline"><p style="font-family:'JetBrains Mono', 'Courier New', monospace; font-size:32px; color:#F29A4A; width:60px">4</p><p style="font-size:36px; line-height:1.3">Autonomous tool use makes access control critical.</p></div>
+<div style="display:flex; gap:32px; align-items:baseline"><p style="font-family:'JetBrains Mono', 'Courier New', monospace; font-size:32px; color:#F29A4A; width:60px">5</p><p style="font-size:36px; line-height:1.3">Workflows and agents coexist in hybrid architectures.</p></div>
+</div>
+<aside>These are the five conclusions from the agenda. Tie each back to a notebook: 1 to NB01–03, 2 to NB04, 3 to NB05, 4 to NB06, 5 to NB03, NB05 and NB07.</aside>
+</section>
+<section id="qa" data-transition="fade" style="background:#F7F6F2; color:#1F2A3C; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px; display:flex; flex-direction:column; justify-content:space-between">
+<h2 style="font-size:88px; font-weight:700; color:#14213D; line-height:1.1">Questions</h2>
+<div style="display:flex; gap:48px">
+<div style="flex:1; display:flex; flex-direction:column; gap:16px">
+<h3 style="font-size:34px; font-weight:600; color:#B85A12">Take home</h3>
+<p style="font-size:28px; line-height:1.5">teaching/learner_handout.md: the cheat sheet<br>teaching/exercises.md: seven exercises, E1–E7</p>
+</div>
+<div style="flex:1; display:flex; flex-direction:column; gap:16px">
+<h3 style="font-size:34px; font-weight:600; color:#B85A12">Read next</h3>
+<p style="font-size:28px; line-height:1.5">LangSmith observability · LangGraph execution · OpenAI handoffs · RBAC for agents · agent benchmarks · agentic AI security · context engineering</p>
+</div>
+</div>
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace; font-size:30px; color:#14213D">github.com/baluragala/systemdesign_and_security</p>
+<aside>Point learners at the handout and the take-home exercises. E6, memory poisoning, is a good one to assign because it combines NB02's memory tiers with NB06's gateway checks.</aside>
+</section>
+</div></div>
+<div id="notes"></div><div id="bar"><i></i></div>
+<div id="help">← → move · N notes · O overview · F fullscreen · P print/PDF</div><div id="count"></div>
+<script>
+const slides=[...document.querySelectorAll('#deck>section')];
+const deck=document.getElementById('deck'),notes=document.getElementById('notes');
+let i=Math.max(0,Math.min(slides.length-1,(parseInt(location.hash.slice(1))||1)-1));
+function fit(){const s=document.getElementById('stage').getBoundingClientRect();
+  deck.style.transform=document.body.classList.contains('overview')?'':`scale(${Math.min(s.width/1920,s.height/1080)})`;}
+function show(n){i=Math.max(0,Math.min(slides.length-1,n));
+  slides.forEach((s,k)=>s.classList.toggle('active',k===i));
+  const a=slides[i].querySelector('aside');notes.textContent=a?a.textContent:'';
+  document.getElementById('count').textContent=`${i+1} / ${slides.length}`;
+  document.querySelector('#bar i').style.width=`${(i+1)/slides.length*100}%`;
+  history.replaceState(null,'',`#${i+1}`);}
+document.addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  const k=e.key;
+  if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(k)){e.preventDefault();show(i+1);}
+  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();show(i-1);}
+  else if(k==='Home')show(0);else if(k==='End')show(slides.length-1);
+  else if(k==='n'||k==='N'){document.body.classList.toggle('shownotes');fit();}
+  else if(k==='f'||k==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}
+  else if(k==='o'||k==='O'||k==='Escape'){if(k==='Escape'&&!document.body.classList.contains('overview'))return;
+    document.body.classList.toggle('overview');fit();if(document.body.classList.contains('overview'))slides[i].scrollIntoView({block:'center'});}
+  else if(k==='p'||k==='P')window.print();
+});
+slides.forEach((s,k)=>s.addEventListener('click',()=>{if(document.body.classList.contains('overview')){document.body.classList.remove('overview');show(k);fit();}}));
+let tx=null;
+document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+document.addEventListener('touchend',e=>{if(tx===null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>40)show(i+(d<0?1:-1));tx=null;});
+window.addEventListener('resize',fit);
+window.addEventListener('hashchange',()=>show((parseInt(location.hash.slice(1))||1)-1));
+show(i);fit();
+</script>
+</body></html>

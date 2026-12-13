@@ -1,0 +1,26 @@
+<section id="narrowtools" data-transition="fade" style="background:#F7F6F2; color:#1F2A3C; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px 128px 160px; display:flex; flex-direction:column; gap:48px">
+<h2 style="font-size:64px; font-weight:600; color:#14213D; line-height:1.1">The data layer: narrow tools beat raw SQL</h2>
+<div style="display:flex; gap:32px">
+<div style="flex:1; display:flex; flex-direction:column; gap:20px; background:#FFFFFF; border:1px solid #D9DDE3; border-radius:16px; padding:40px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace; font-size:30px; color:#B85A12">run_sql(query)</p>
+<ul style="font-size:30px; line-height:1.5">
+<li>Answers anything, first try</li>
+<li>Reaches every table, including credentials</li>
+<li>Accepts UPDATE and DELETE</li>
+<li>Can rewrite the facts policy is checked against</li>
+</ul>
+</div>
+<div style="flex:1; display:flex; flex-direction:column; gap:20px; background:#FFFFFF; border:1px solid #D9DDE3; border-radius:16px; padding:40px">
+<p style="font-family:'JetBrains Mono', 'Courier New', monospace; font-size:30px; color:#2F6FB0">list_customer_orders(id, page)</p>
+<ul style="font-size:30px; line-height:1.5">
+<li>One job, typed arguments</li>
+<li>Scoped to one customer</li>
+<li>Read-only, cacheable, paginated</li>
+<li>The model may stop paging early: check it</li>
+</ul>
+</div>
+</div>
+<p style="font-size:30px">Maximum flexibility is maximum blast radius.</p>
+<p style="position:absolute; left:128px; bottom:64px; width:1664px; font-size:24px; color:#5A6578">NB02 §3 · the UPDATE you run here comes back as attack S4 in NB06</p>
+<aside>Text-to-SQL is seductive: it answers anything. The notebook asks the same question both ways and prints the truth so the room can check. The live model may stop paging early and under-count with the typed tool; that's a real trade-off worth naming. Then 3.2 shows run_sql accepting an UPDATE on a throwaway environment. Park that thought; it returns in NB06.</aside>
+</section>
