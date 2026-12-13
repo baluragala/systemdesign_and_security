@@ -225,7 +225,7 @@ step("3.1 · Run five tickets through four patterns",
      [("PATTERNS", "`al.run_agent`, `al.run_router`, `al.run_refund_workflow`, `al.run_hybrid` from `src/agentsys/orchestration.py`"),
       ("tickets", "B01 status · B05 refund · B10 refund over $500 · B12 policy question · B15 status + refund"),
       ("route / decision", "the router's chosen intent, and the workflow's policy decision, when the pattern has one"),
-      ("live model", "gpt-4o-mini as agent and reply writer; gpt-4.1-nano as router")]),
+      ("live model", "gpt-4o-mini as agent, reply writer and router")]),
 run("""
 PATTERNS = {"single agent": al.run_agent, "router": al.run_router,
             "workflow": al.run_refund_workflow, "hybrid": al.run_hybrid}

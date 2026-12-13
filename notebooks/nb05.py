@@ -130,7 +130,7 @@ step("2.1 · Run the benchmark",
      [("CONFIGS", "four async runners, defined below from `al.arun_agent`, `al.arun_router`, `al.arun_hybrid`"),
       ("al.BENCH", "the 16 tasks from step 1.1"),
       ("k=2", "two trials per task, so consistency (pass^k) can be measured"),
-      ("live model", "every run calls `gpt-4o-mini` (and `gpt-4.1-nano` for routing); expect a minute or two of wall time")]),
+      ("live model", "every run calls `gpt-4o-mini` (also used for routing); expect a minute or two of wall time")]),
 run("""
 CONFIGS = {
     "baseline":  lambda t, env: al.arun_agent(t, env),

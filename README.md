@@ -97,8 +97,9 @@ code → 🔍 **Reading the output** → 💡 an **explanation computed from the
 ## Running it
 
 **An OpenAI API key is required.** The agent, the router, the reply writer and the semantic cache (embeddings) call
-the real API. The default model is `gpt-4o-mini`; Notebook 03/04 also use `gpt-4.1-nano` (router, small-model
-routing) and `gpt-4.1-mini` (larger-model comparison).
+the real API. The default model is `gpt-4o-mini`; Notebook 03/04 use `config.SMALL_MODEL` (router,
+small-model routing; default `gpt-4o-mini`) and `config.LARGE_MODEL` (larger-model comparison; default `gpt-4o`).
+Override any of them with `AGENTSYS_MODEL`, `AGENTSYS_SMALL_MODEL` or `AGENTSYS_LARGE_MODEL`.
 
 * **Colab:** 🔑 panel → *Add new secret* → `OPENAI_API_KEY` → turn on **Notebook access**.
 * **Local:** `export OPENAI_API_KEY=...`, then `pip install -r requirements.txt` and `jupyter lab`.

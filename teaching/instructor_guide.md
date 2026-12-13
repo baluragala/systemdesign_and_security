@@ -27,7 +27,7 @@ and network access to GitHub.
 1. **Push the repo** to `github.com/baluragala/systemdesign_and_security` (branch `main`). The Colab badges and the
    setup cell's `git clone` depend on it.
 2. **Key:** `OPENAI_API_KEY` in Colab Secrets with *Notebook access* toggled on. Tell learners to do this before class.
-3. **Models:** check that `gpt-4o-mini`, `gpt-4.1-nano`, `gpt-4.1-mini` and `text-embedding-3-small` are available on
+3. **Models:** check that `gpt-4o-mini`, `gpt-4o` and `text-embedding-3-small` are available on
    the account (`src/agentsys/config.py`). The router uses the small model; if it's unavailable, NB01/03/05 fail at
    the first routed ticket. Edit `config.py` and rebuild (`python scripts/build_notebooks.py`) if needed.
 4. **Run every notebook once with a real key:** `python scripts/run_notebooks.py --live` writes executed copies to
@@ -80,7 +80,7 @@ running anything, then run B01 and map every span to a box. Ask the room to pred
 "the LLM". Depending on the run, the carrier call can rival it. Either answer teaches the lesson: you can't
 optimise what you haven't attributed.
 **§3 (three architectures on one refund):** the workflow usually makes one LLM call; the single agent several. That
-difference comes back in NB04 and NB05. The router uses `gpt-4.1-nano`.
+difference comes back in NB04 and NB05. The router uses `config.SMALL_MODEL` (default `gpt-4o-mini`).
 **Exercise (whiteboard):** "proactive delay notifications". Good answers put the trigger on the event bus, the
 eligibility logic in orchestration code, and the email behind the gateway's egress check.
 

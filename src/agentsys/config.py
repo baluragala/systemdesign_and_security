@@ -4,11 +4,15 @@ Model names and prices drift. Check them against the current OpenAI docs
 before the session and edit them here — nothing else hard-codes them.
 """
 
+import os
+
 # The default model for the agent. Notebook 04 routes some traffic to SMALL_MODEL
 # and compares against LARGE_MODEL; everything else uses MODEL.
-MODEL = "gpt-4o-mini"
-SMALL_MODEL = "gpt-4.1-nano"
-LARGE_MODEL = "gpt-4.1-mini"
+# OpenAI retires models (gpt-4.1-nano now returns 404 model_not_found), so each name
+# can be overridden with an environment variable without editing this file.
+MODEL = os.getenv("AGENTSYS_MODEL", "gpt-4o-mini")
+SMALL_MODEL = os.getenv("AGENTSYS_SMALL_MODEL", "gpt-4o-mini")
+LARGE_MODEL = os.getenv("AGENTSYS_LARGE_MODEL", "gpt-4o")
 EMBED_MODEL = "text-embedding-3-small"
 TEMPERATURE = 0
 SEED = 7
