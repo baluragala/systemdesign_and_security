@@ -9,5 +9,5 @@
 </table>
 <p style="font-size:30px">Watch ticket B15, "track one order, refund another": single-intent designs have a blind spot.</p>
 <p style="position:absolute; left:128px; bottom:64px; width:1664px; font-size:24px; color:#5A6578">NB03 §3 · exercise: add a warranty specialist to the router</p>
-<aside>Run the five tickets through all four patterns. By design the workflow handles one intent and one order id, so B15 fails for router, workflow and hybrid, while the single agent should pass. Router misroutes vary with the live small model. The point isn't that one pattern wins: it's that each has a failure shape you can predict and test for.</aside>
+<aside>Run the five tickets through all four patterns. By design the workflow handles one intent and one order id, so B15 fails for router, workflow and hybrid, while the single agent should pass. Router misroutes vary with the live router model, config.SMALL_MODEL (gpt-4o-mini by default; override with AGENTSYS_SMALL_MODEL). The point isn't that one pattern wins: it's that each has a failure shape you can predict and test for.</aside>
 </section>

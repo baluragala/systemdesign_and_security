@@ -146,7 +146,7 @@ body.overview #deck>section.active{outline-color:#F29A4A}
 </div>
 <div style="flex:1; display:flex; flex-direction:column; gap:16px; background:#FFFFFF; border:1px solid #D9DDE3; border-radius:16px; padding:40px">
 <h3 style="font-size:40px; font-weight:600; color:#14213D">Router + specialist</h3>
-<p style="font-size:30px; line-height:1.4">A small model classifies intent; a focused agent gets 4 tools.</p>
+<p style="font-size:30px; line-height:1.4">A cheap router model (<span style="font-family:'JetBrains Mono', 'Courier New', monospace; font-size:26px">config.SMALL_MODEL</span>) classifies intent; a focused agent gets 4 tools.</p>
 <p style="font-size:26px; color:#5A6578">Smaller prompts · can misroute</p>
 </div>
 <div style="flex:1; display:flex; flex-direction:column; gap:16px; background:#FFFFFF; border:1px solid #D9DDE3; border-radius:16px; padding:40px">
@@ -283,13 +283,13 @@ body.overview #deck>section.active{outline-color:#F29A4A}
 </table>
 <p style="font-size:30px">Watch ticket B15, "track one order, refund another": single-intent designs have a blind spot.</p>
 <p style="position:absolute; left:128px; bottom:64px; width:1664px; font-size:24px; color:#5A6578">NB03 §3 · exercise: add a warranty specialist to the router</p>
-<aside>Run the five tickets through all four patterns. By design the workflow handles one intent and one order id, so B15 fails for router, workflow and hybrid, while the single agent should pass. Router misroutes vary with the live small model. The point isn't that one pattern wins: it's that each has a failure shape you can predict and test for.</aside>
+<aside>Run the five tickets through all four patterns. By design the workflow handles one intent and one order id, so B15 fails for router, workflow and hybrid, while the single agent should pass. Router misroutes vary with the live router model, config.SMALL_MODEL (gpt-4o-mini by default; override with AGENTSYS_SMALL_MODEL). The point isn't that one pattern wins: it's that each has a failure shape you can predict and test for.</aside>
 </section>
 <section id="s4" data-transition="push" style="background:#14213D; color:#F7F6F2; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px; display:flex; flex-direction:column; justify-content:center; gap:32px">
 <p style="font-family:'JetBrains Mono', 'Courier New', monospace; font-size:120px; font-weight:600; color:#F29A4A">04</p>
 <h2 style="font-size:88px; font-weight:700; color:#F7F6F2; line-height:1.1">Performance engineering</h2>
 <p style="font-size:40px; color:#BFCBDC">Latency, throughput and cost in a multi-step agent · 45 min · 04_performance_engineering.ipynb</p>
-<aside>The longest block. Take the five-minute break around section 7 (model routing). If you're short on time, cut §4.3 (exact LLM cache) and §8 (reasoning depth); never cut §1–2.</aside>
+<aside>The longest block. Take the five-minute break around section 7 (model routing). Note: SMALL_MODEL now defaults to gpt-4o-mini, the same as MODEL, because gpt-4.1-nano was retired; routing then shows little or no saving unless you set AGENTSYS_SMALL_MODEL to a cheaper current model. Say so rather than presenting a flat result as a finding. If you're short on time, cut §4.3 (exact LLM cache) and §8 (reasoning depth); never cut §1–2.</aside>
 </section>
 <section id="criticalpath" data-transition="fade" style="background:#F7F6F2; color:#1F2A3C; font-family:'IBM Plex Sans', Arial, sans-serif; padding:128px 128px 160px; display:flex; flex-direction:column; gap:56px">
 <h2 style="font-size:64px; font-weight:600; color:#14213D; line-height:1.1">Latency is a sum over the critical path</h2>
